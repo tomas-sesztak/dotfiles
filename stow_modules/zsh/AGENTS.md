@@ -9,6 +9,7 @@ Deploys `.config/zsh/functions` and `.config/zsh/completions` → `~/.config/zsh
 - `functions/{alias,fzf,history,prompt,oc,weather}.zsh` — shell config and small functions.
 - `functions/vi-mode.zsh` — vi line editing; sets tmux pane option `@vimode` via ZLE hooks.
 - `functions/brew.zsh` — `brew_update` (see `homebrew/AGENTS.md`).
+- `functions/dotfiles-update.zsh` — `dotfiles-update`: updates the checkout to `origin/main`, redeploys, shows new commits in `less`.
 - `functions/completions.zsh` — `generate_completions()`.
 - `functions/{init-agents,fork-agent,cleanup-agents}.zsh` — dispatchers and `-help` functions.
 - `functions/tmux/*-tmux.zsh`, `functions/herdr/*-herdr.zsh` — per-multiplexer implementations.
@@ -30,10 +31,11 @@ Deploys `.config/zsh/functions` and `.config/zsh/completions` → `~/.config/zsh
 - Agent identities (herdr agent names, claude/copilot `-n`/`--name`) go through `_agent-sanitize-name` (lowercase, disallowed chars → `-`, strip leading non-letters, max 32) to match herdr's `^[a-z][a-z0-9_-]{0,31}$`; window/workspace labels and branch names stay unsanitized.
 - `cleanup-agents [-n]` closes only linked-worktree agents (never the main checkout) that are idle/done with a clean worktree (untracked counts as dirty), removing the worktree; `-n` is a dry run.
 - `cleanup-agents` under herdr: `herdr agent list`'s `agent_status`, then one `herdr worktree remove --workspace <id>`.
+- `dotfiles-update`: always `main`; fast-forward if possible, else `reset --keep origin/main` with a rewritten-history warning listing dropped commits; full `setup.sh deploy`; reloads tmux config only if session `$USER` (the `tmux` alias's) exists; summary goes to `display-popup -e` (no temp file) in tmux, else piped to `less`.
 - `cleanup-agents` under tmux: a window is closable once every live agent pane (`@agent_cmd` match) is idle/done and no unreported `claude`/`copilot`/`node` process runs in it.
 
 ## Tests
-- `tests/tmux.sh` (agent scripts under tmux), `tests/sanitize.sh`, `tests/setup-script.sh`, `tests/brew.sh`, `tests/zsh-plugins.sh`.
+- `tests/tmux.sh` (agent scripts under tmux), `tests/sanitize.sh`, `tests/setup-script.sh`, `tests/brew.sh`, `tests/dotfiles-update.sh`, `tests/zsh-plugins.sh`.
 
 ## TODO
 - none

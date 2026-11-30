@@ -8,6 +8,7 @@ Local only (no git hooks or test CI); run via `make` (`lint`, `unit`, `integrati
 - `hooks.sh` (unit) — claude/copilot tmux agent-state hooks.
 - `brew.sh` (unit) — `brew_update` step order and failure handling, via a stub `brew`.
 - `update-check.sh` (unit) — tmux `dotfiles-update-check` fetch throttling and behind count, via a local bare remote.
+- `dotfiles-update.sh` (unit) — `dotfiles-update` fast-forward, rewritten history, tmux reload/popup, via a local bare remote and stub `less`/`tmux`/`setup.sh`.
 - `version.sh` (unit) — tmux `dotfiles-version` output on/past/without a tag.
 - `zsh-plugins.sh` (unit) — native autosuggestions/syntax highlighting, driven in an interactive zsh via `zsh/zpty`.
 - `setup-script.sh` (integration) — `setup.sh` deploy/undeploy, source lines, `--no-claude`, conflicts.
