@@ -31,7 +31,7 @@ lint:
 
 unit:
 	$(call require,bash zsh jq git)
-	$(call run_tests,guard sanitize hooks brew update-check version zsh-plugins)
+	$(call run_tests,guard sanitize hooks brew update-check version dotfiles-update zsh-plugins)
 
 integration:
 	$(call require,bash zsh git jq stow tmux nvim vim python3)
