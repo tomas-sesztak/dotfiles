@@ -24,7 +24,8 @@ alias gs="git status"
 alias gd="git diff"
 alias gds="git diff --staged"
 
-alias gp="git push"
+alias gp="git pull"
+alias gpr="git pull --recurse-submodules"
 
 # github cli
 alias ghic="gh issue create"
