@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # window-switcher [dir]: fzf over windows; a query matching none (or alt-enter) creates a window named after it,
-# in a dir picked from the children of dir's parent (default $PWD) or typed as a path
+# in a dir picked from git repos among the children of dir (default $PWD) and its parent, or typed as a path
 pick() {
 	fzf --reverse --print-query --bind 'alt-enter:print-query' "$@"
 }
@@ -15,12 +15,15 @@ if [ -n "$sel" ]; then
 fi
 [ -n "$name" ] || exit 0
 
-base=$(dirname -- "${1:-$PWD}")
+dir=${1:-$PWD}
+base=$(dirname -- "$dir")
+cur=$(basename -- "$dir")
 query='' header="new window '$name' (alt-enter: use typed path)"
 while :; do
 	out=$( (
 		echo .
-		for d in "$base"/*/; do [ -d "$d" ] && basename -- "$d"; done
+		for d in "$base"/*/; do [ -e "$d.git" ] && basename -- "$d"; done
+		for d in "$dir"/*/; do [ -e "$d.git" ] && echo "$cur/$(basename -- "$d")"; done
 	) | pick --prompt "dir ($base)> " --query "$query" --header "$header")
 	[ $? -eq 130 ] && exit 0
 	query=$(sed -n 1p <<<"$out")

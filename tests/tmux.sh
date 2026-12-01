@@ -93,8 +93,8 @@ assert_eq "s restores session chooser" "choose-tree -Zs" "$(tmux list-keys -T pr
 mkdir -p "$SANDBOX/bin"
 cat >"$SANDBOX/bin/fzf" <<'STUB'
 #!/usr/bin/env bash
-cat >/dev/null
 n=$(($(cat "$FZF_CALLS" 2>/dev/null || echo 0) + 1))
+cat >"$FZF_CALLS.in$n"
 echo "$n" >"$FZF_CALLS"
 IFS='|' read -ra reply <<<"$(sed -n "${n}p" "$FZF_REPLIES")"
 printf '%s\n' "${reply[@]:1}"
@@ -103,7 +103,8 @@ STUB
 chmod +x "$SANDBOX/bin/fzf"
 export FZF_REPLIES="$SANDBOX/fzf-replies" FZF_CALLS="$SANDBOX/fzf-calls"
 BASE="$SANDBOX/ws"
-mkdir -p "$BASE/cur" "$BASE/sub" "$HOME/x"
+mkdir -p "$BASE/cur/inner/.git" "$BASE/sub/.git" "$BASE/wt" "$BASE/plain" "$HOME/x"
+touch "$BASE/wt/.git"
 switcher() {
 	printf '%s\n' "$@" >"$FZF_REPLIES"
 	rm -f "$FZF_CALLS"
@@ -122,6 +123,9 @@ switcher "0|q|$(tmux display -p -t test:other '#{window_index}') other"
 assert_eq "switcher selects window" other "$(tmux display -p -t test '#{window_name}')"
 switcher "1|w-sub" "0|su|sub"
 assert_eq "switcher picks child dir" "$BASE/sub" "$(window_dir w-sub)"
+assert_eq "switcher lists git repos in parent and current dir" ". sub wt cur/inner" "$(tr '\n' ' ' <"$FZF_CALLS.in2" | sed 's/ $//')"
+switcher "1|w-inner" "0||cur/inner"
+assert_eq "switcher picks current dir's repo" "$BASE/cur/inner" "$(window_dir w-inner)"
 switcher "1|w-base" "0||."
 assert_eq "switcher picks parent dir" "$BASE" "$(window_dir w-base)"
 switcher "1|w-home" "1|~/x"
