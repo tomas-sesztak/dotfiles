@@ -8,21 +8,18 @@ Release this repo from `develop` to `main`. Follow AGENTS.md rules.
 
 Runs end to end without stopping for approval: being invoked is the user's go-ahead.
 
-## Phase 1: prepare
+## Steps
 1. Require a clean tree. `git fetch --tags origin`, `git checkout develop`, `git pull --ff-only`.
 2. Last release: `git describe --tags --abbrev=0 origin/main`. Changes: `git log origin/main..origin/develop --first-parent --oneline`. If empty, stop: nothing to release.
 3. Bump (SemVer, per AGENTS.md): public API = deploy contract (`setup.sh` CLI/flags, stow package names, deployed paths). MAJOR = breaking that contract (removed/renamed flag or package, moved deployed path, deploy fails or needs a manual step), MINOR = features and hotkey changes, PATCH = fixes/docs/chore only. Chore = changes outside the contract and hotkeys (e.g. Brewfile entries, tooling, tests, agent config), even if typed `feat`; commit type doesn't decide the bump. Pick the lowest bump that fits; when proposing MAJOR, name the contract item that breaks. Inspect PR diffs (`gh pr view <n> --json title,body,files`) when a subject doesn't make the impact clear.
-4. Draft the release PR:
+4. Release PR:
    - title: `Release vX.Y.Z`
    - body: `## Release vX.Y.Z`, then `### Features` / `### Changed` (hotkey renames/removals, behaviour changes) / `### Fixes` / `### Docs` / `### Chore` (only non-empty), one bullet per change with `(#PR)`, ending with the attribution footer from your instructions.
-
-## Phase 2: release
-1. Re-check `origin/develop` hasn't moved since phase 1; if it has, redo phase 1.
-2. `gh pr create --base main --head develop --title ... --body ...`
-3. `gh pr merge <n> --merge` (never `--delete-branch`).
-4. `git fetch origin`; merge commit = `gh pr view <n> --json mergeCommit -q .mergeCommit.oid`.
-5. `git tag -a vX.Y.Z -m vX.Y.Z <merge-commit>`, `git push origin vX.Y.Z`.
-6. Report version, bump reasoning, release notes, PR URL, merge SHA, tag.
+5. `gh pr create --base main --head develop --title ... --body ...`
+6. `gh pr merge <n> --merge` (never `--delete-branch`).
+7. `git fetch origin`; merge commit = `gh pr view <n> --json mergeCommit -q .mergeCommit.oid`.
+8. `git tag -a vX.Y.Z -m vX.Y.Z <merge-commit>`, `git push origin vX.Y.Z`.
+9. Report version, bump reasoning, release notes, PR URL, merge SHA, tag.
 
 ## Never
 - delete `develop` (local or remote), force-push, push directly to `main`, move or reuse an existing tag.
