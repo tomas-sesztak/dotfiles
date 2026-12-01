@@ -93,8 +93,9 @@ assert_eq "s restores session chooser" "choose-tree -Zs" "$(tmux list-keys -T pr
 mkdir -p "$SANDBOX/bin"
 cat >"$SANDBOX/bin/fzf" <<'STUB'
 #!/usr/bin/env bash
-cat >/dev/null
 n=$(($(cat "$FZF_CALLS" 2>/dev/null || echo 0) + 1))
+cat >"$FZF_CALLS.in$n"
+printf '%s\n' "$@" >"$FZF_CALLS.args$n"
 echo "$n" >"$FZF_CALLS"
 IFS='|' read -ra reply <<<"$(sed -n "${n}p" "$FZF_REPLIES")"
 printf '%s\n' "${reply[@]:1}"
@@ -103,7 +104,8 @@ STUB
 chmod +x "$SANDBOX/bin/fzf"
 export FZF_REPLIES="$SANDBOX/fzf-replies" FZF_CALLS="$SANDBOX/fzf-calls"
 BASE="$SANDBOX/ws"
-mkdir -p "$BASE/cur" "$BASE/sub" "$HOME/x"
+mkdir -p "$BASE/cur/inner/.git" "$BASE/sub/.git" "$BASE/subway" "$BASE/wt" "$BASE/plain" "$HOME/x"
+touch "$BASE/wt/.git"
 switcher() {
 	printf '%s\n' "$@" >"$FZF_REPLIES"
 	rm -f "$FZF_CALLS"
@@ -122,12 +124,21 @@ switcher "0|q|$(tmux display -p -t test:other '#{window_index}') other"
 assert_eq "switcher selects window" other "$(tmux display -p -t test '#{window_name}')"
 switcher "1|w-sub" "0|su|sub"
 assert_eq "switcher picks child dir" "$BASE/sub" "$(window_dir w-sub)"
+assert_eq "switcher lists git repos in parent and current dir" ". sub wt cur/inner" "$(tr '\n' ' ' <"$FZF_CALLS.in2" | sed 's/ $//')"
+switcher "1|w-inner" "0||cur/inner"
+assert_eq "switcher picks current dir's repo" "$BASE/cur/inner" "$(window_dir w-inner)"
 switcher "1|w-base" "0||."
 assert_eq "switcher picks parent dir" "$BASE" "$(window_dir w-base)"
 switcher "1|w-home" "1|~/x"
 assert_eq "switcher resolves ~ path" "$HOME/x" "$(window_dir w-home)"
 switcher "0|w-alt" "0|sub"
 assert_eq "switcher alt-enter uses typed relative path" "$BASE/sub" "$(window_dir w-alt)"
+switcher "1|w-dot" "1|./inner"
+assert_eq "switcher resolves ./ against current dir" "$BASE/cur/inner" "$(window_dir w-dot)"
+switcher "1|w-up" "1|../sub"
+assert_eq "switcher resolves ../ against current dir" "$BASE/sub" "$(window_dir w-up)"
+switcher "1|w-bare" "1|inner"
+assert_eq "switcher falls back to current dir for bare names" "$BASE/cur/inner" "$(window_dir w-bare)"
 switcher "1|w-retry" "1|nope" "0||sub"
 assert_eq "switcher re-prompts on missing dir" 3 "$(cat "$FZF_CALLS")"
 assert_eq "switcher uses dir after re-prompt" "$BASE/sub" "$(window_dir w-retry)"
@@ -136,6 +147,20 @@ switcher "130|"
 switcher "1|w-esc" "130|"
 switcher "1|"
 assert_eq "switcher cancel creates nothing" "$count" "$(window_count)"
+switcher "1|w-tab" "0||."
+assert_contains "switcher binds tab to path completion" "tab:transform-query:" "$(cat "$FZF_CALLS.args2")"
+complete_query() {
+	SWITCHER_DIR="$BASE/cur" "$HOME/.tmux/scripts/window-switcher" --complete "$1"
+}
+assert_eq "complete ./ against current dir" "./inner/" "$(complete_query ./in)"
+assert_eq "complete ../ against current dir" "../wt/" "$(complete_query ../w)"
+assert_eq "complete bare name in parent" "plain/" "$(complete_query pl)"
+assert_eq "complete bare name falls back to current dir" "inner/" "$(complete_query inn)"
+# shellcheck disable=SC2088 # literal ~ is the input under test
+assert_eq "complete ~ path" "~/x/" "$(complete_query '~/x')"
+assert_eq "complete absolute path" "$BASE/wt/" "$(complete_query "$BASE/w")"
+assert_eq "complete ambiguous to common prefix" "sub" "$(complete_query su)"
+assert_eq "complete keeps query without match" "nope" "$(complete_query nope)"
 
 # popup bindings must not run a crafted cwd or client name as shell code
 EVIL="$SANDBOX/ev\$(touch pwned)'\"il"

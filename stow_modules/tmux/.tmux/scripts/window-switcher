@@ -1,6 +1,34 @@
 #!/usr/bin/env bash
 # window-switcher [dir]: fzf over windows; a query matching none (or alt-enter) creates a window named after it,
-# in a dir picked from the children of dir's parent (default $PWD) or typed as a path
+# in a dir picked from git repos among the children of dir (default $PWD) and its parent, or typed as a path
+# (./ and ../ relative to dir; bare names relative to the parent, then dir); tab completes a typed path
+complete_path() {
+	local q=$1 dir=$SWITCHER_DIR shown='' root rest=$1 out x
+	local -a m
+	case $q in
+	\~|\~/*) shown=\~ root=$HOME rest=${q#\~} ;;
+	/*) root='' ;;
+	.|..|./*|../*) root=$dir/ ;;
+	*) root=$(dirname -- "$dir")/
+		compgen -d -- "$root$q" >/dev/null || root=$dir/ ;;
+	esac
+	mapfile -t m < <(compgen -d -- "$root$rest")
+	if ((${#m[@]} == 0)); then
+		printf '%s' "$q"
+		return
+	fi
+	out=${m[0]}
+	if ((${#m[@]} == 1)); then
+		out+=/
+	else
+		for x in "${m[@]:1}"; do
+			while [[ $x != "$out"* ]]; do out=${out%?}; done
+		done
+	fi
+	printf '%s' "$shown${out#"$root"}"
+}
+[ "$1" = --complete ] && { complete_path "$2"; exit; }
+
 pick() {
 	fzf --reverse --print-query --bind 'alt-enter:print-query' "$@"
 }
@@ -15,13 +43,18 @@ if [ -n "$sel" ]; then
 fi
 [ -n "$name" ] || exit 0
 
-base=$(dirname -- "${1:-$PWD}")
-query='' header="new window '$name' (alt-enter: use typed path)"
+dir=${1:-$PWD}
+base=$(dirname -- "$dir")
+cur=$(basename -- "$dir")
+export SWITCHER_DIR=$dir
+complete="tab:transform-query:$(printf %q "$0") --complete {q}"
+query='' header="new window '$name' (alt-enter: use typed path, tab: complete path)"
 while :; do
 	out=$( (
 		echo .
-		for d in "$base"/*/; do [ -d "$d" ] && basename -- "$d"; done
-	) | pick --prompt "dir ($base)> " --query "$query" --header "$header")
+		for d in "$base"/*/; do [ -e "$d.git" ] && basename -- "$d"; done
+		for d in "$dir"/*/; do [ -e "$d.git" ] && echo "$cur/$(basename -- "$d")"; done
+	) | pick --prompt "dir ($base)> " --query "$query" --header "$header" --bind "$complete")
 	[ $? -eq 130 ] && exit 0
 	query=$(sed -n 1p <<<"$out")
 	path=$(sed -n 2p <<<"$out")
@@ -32,7 +65,8 @@ while :; do
 	\~/*) path=$HOME/${path#"~/"} ;;
 	/*) ;;
 	.) path=$base ;;
-	*) path=$base/$path ;;
+	..|./*|../*) path=$dir/$path ;;
+	*) [ -d "$base/$path" ] || [ ! -d "$dir/$path" ] && path=$base/$path || path=$dir/$path ;;
 	esac
 	[ -d "$path" ] && break
 	header="not a directory: $path"
