@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # window-switcher [dir]: fzf over windows; a query matching none (or alt-enter) creates a window named after it,
 # in a dir picked from git repos among the children of dir (default $PWD) and its parent, or typed as a path
+# (./ and ../ relative to dir; bare names relative to the parent, then dir)
 pick() {
 	fzf --reverse --print-query --bind 'alt-enter:print-query' "$@"
 }
@@ -35,7 +36,8 @@ while :; do
 	\~/*) path=$HOME/${path#"~/"} ;;
 	/*) ;;
 	.) path=$base ;;
-	*) path=$base/$path ;;
+	..|./*|../*) path=$dir/$path ;;
+	*) [ -d "$base/$path" ] || [ ! -d "$dir/$path" ] && path=$base/$path || path=$dir/$path ;;
 	esac
 	[ -d "$path" ] && break
 	header="not a directory: $path"
