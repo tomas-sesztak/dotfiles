@@ -5,6 +5,7 @@ brew "prettier"
 brew "shellcheck"
 brew "shfmt"
 brew "yaml-language-server"
+brew "yamllint"
 
 # SHELL
 brew "bash"
