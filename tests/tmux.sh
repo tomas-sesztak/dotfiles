@@ -95,6 +95,7 @@ cat >"$SANDBOX/bin/fzf" <<'STUB'
 #!/usr/bin/env bash
 n=$(($(cat "$FZF_CALLS" 2>/dev/null || echo 0) + 1))
 cat >"$FZF_CALLS.in$n"
+printf '%s\n' "$@" >"$FZF_CALLS.args$n"
 echo "$n" >"$FZF_CALLS"
 IFS='|' read -ra reply <<<"$(sed -n "${n}p" "$FZF_REPLIES")"
 printf '%s\n' "${reply[@]:1}"
@@ -103,7 +104,7 @@ STUB
 chmod +x "$SANDBOX/bin/fzf"
 export FZF_REPLIES="$SANDBOX/fzf-replies" FZF_CALLS="$SANDBOX/fzf-calls"
 BASE="$SANDBOX/ws"
-mkdir -p "$BASE/cur/inner/.git" "$BASE/sub/.git" "$BASE/wt" "$BASE/plain" "$HOME/x"
+mkdir -p "$BASE/cur/inner/.git" "$BASE/sub/.git" "$BASE/subway" "$BASE/wt" "$BASE/plain" "$HOME/x"
 touch "$BASE/wt/.git"
 switcher() {
 	printf '%s\n' "$@" >"$FZF_REPLIES"
@@ -146,6 +147,20 @@ switcher "130|"
 switcher "1|w-esc" "130|"
 switcher "1|"
 assert_eq "switcher cancel creates nothing" "$count" "$(window_count)"
+switcher "1|w-tab" "0||."
+assert_contains "switcher binds tab to path completion" "tab:transform-query:" "$(cat "$FZF_CALLS.args2")"
+complete_query() {
+	SWITCHER_DIR="$BASE/cur" "$HOME/.tmux/scripts/window-switcher" --complete "$1"
+}
+assert_eq "complete ./ against current dir" "./inner/" "$(complete_query ./in)"
+assert_eq "complete ../ against current dir" "../wt/" "$(complete_query ../w)"
+assert_eq "complete bare name in parent" "plain/" "$(complete_query pl)"
+assert_eq "complete bare name falls back to current dir" "inner/" "$(complete_query inn)"
+# shellcheck disable=SC2088 # literal ~ is the input under test
+assert_eq "complete ~ path" "~/x/" "$(complete_query '~/x')"
+assert_eq "complete absolute path" "$BASE/wt/" "$(complete_query "$BASE/w")"
+assert_eq "complete ambiguous to common prefix" "sub" "$(complete_query su)"
+assert_eq "complete keeps query without match" "nope" "$(complete_query nope)"
 
 # popup bindings must not run a crafted cwd or client name as shell code
 EVIL="$SANDBOX/ev\$(touch pwned)'\"il"
