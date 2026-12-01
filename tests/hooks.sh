@@ -69,3 +69,17 @@ assert_eq "copilot name from sessionId" "copilot|done|my-agent|" \
 	"$(run_hook "$COPILOT_HOOK" '{"hook_event_name":"Stop","sessionId":"s1"}')"
 assert_eq "copilot honours COPILOT_HOME" "copilot|idle|alt-agent|" \
 	"$(COPILOT_HOME="$SANDBOX/alt" run_hook "$COPILOT_HOOK" '{"hook_event_name":"SessionStart","session_id":"s1"}')"
+
+GUARD="$MODULES/claude/.claude/hooks/tester-bash-guard.sh"
+guard() {
+	jq -nc --arg c "$1" '{tool_input: {command: $c}}' | sh "$GUARD"
+}
+for c in 'make' 'make -k' 'make -k -C /x lint' 'bash tests/hooks.sh' 'npm test' 'pnpm run lint:fix' 'pytest -q' 'cargo test' 'go test ./...'; do
+	assert_status "guard allows: $c" 0 guard "$c"
+done
+# shellcheck disable=SC2016
+for c in '' 'make SHELL=sh' 'make; rm x' 'make && touch x' 'echo a > f' 'sed -i s/a/b/ f' 'git commit' \
+	"make \$(touch $SANDBOX/x)" 'make `id`' 'go test -exec=touch' 'cargo test --config=x' 'cd /x'; do
+	assert_status "guard denies: $c" 2 guard "$c"
+done
+assert_true "guard does not evaluate command" test ! -e "$SANDBOX/x"
