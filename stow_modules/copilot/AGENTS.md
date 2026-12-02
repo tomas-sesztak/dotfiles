@@ -15,6 +15,7 @@ Deploys `.copilot/` → `~/.copilot` (whole dir stowed).
 - guard: "ask" is enforced even under `--allow-all-tools`/autopilot; non-interactive (`-p`) sessions turn it into deny.
 - guard covers `find -delete`, `git push --force`, any `kubectl`/`oc` op that changes cluster state or the active kubeconfig/context, and ops printing secret values; standalone `--dry-run=client|server` is exempt for create/apply-style ops.
 - tmux hook uses PascalCase events; agent name is read from `session-state/<id>/workspace.yaml`.
+- `settings.json.lock` is Copilot runtime state; gitignored.
 
 ## Tests
 - `tests/guard.sh`, `tests/hooks.sh`.

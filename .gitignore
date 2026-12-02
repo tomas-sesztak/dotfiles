@@ -22,3 +22,5 @@ stow_modules/herdr/.config/herdr/**
 !stow_modules/herdr/.config/herdr/config.toml
 !stow_modules/herdr/.config/herdr/scripts/
 !stow_modules/herdr/.config/herdr/scripts/smart-pane-nav.sh
+
+stow_modules/copilot/.copilot/settings.json.lock
