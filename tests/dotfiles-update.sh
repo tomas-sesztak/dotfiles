@@ -85,3 +85,12 @@ run HAS_SESSION_RC=1
 out=$(cat "$LOG")
 assert_not_contains "no session: no reload" "source-file" "$out"
 assert_contains "no tmux: plain less" "less:" "$out"
+
+up commit -q --allow-empty -m "feat: tagged later"
+up push -q origin main
+loc fetch -q origin main:refs/remotes/origin/main
+up tag -a v1.1.0 -m v1.1.0
+up push -q origin v1.1.0
+run
+assert_contains "late tag: header shows new tag" "→ v1.1.0" "$(cat "$LOG")"
+assert_eq "late tag: fetched" v1.1.0 "$(loc describe --tags HEAD)"
