@@ -22,7 +22,7 @@ function dotfiles-update {
 	}
 	old_ver=$($g describe --tags --always main)
 
-	$g fetch --quiet origin main || {
+	$g fetch --quiet --tags origin main || {
 		echo "dotfiles-update: fetch failed" >&2
 		return 1
 	}

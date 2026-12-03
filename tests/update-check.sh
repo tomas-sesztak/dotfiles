@@ -35,6 +35,7 @@ git -C "$DOTFILES_REPO" pull -q --ff-only
 assert_eq "up to date: no output" "" "$(run)"
 assert_true "missing stamp: stamp created" test -f "$STAMP"
 
+git -C "$SANDBOX/upstream" push -q origin :refs/tags/v1.0.0
 git -C "$DOTFILES_REPO" tag -d v1.0.0 >/dev/null
 git -C "$DOTFILES_REPO" reset -q --hard HEAD~1
 assert_contains "no tag: falls back to count" "dotfiles 1 " "$(run)"
