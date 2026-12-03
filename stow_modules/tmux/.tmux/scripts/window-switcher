@@ -1,16 +1,15 @@
 #!/usr/bin/env bash
 # window-switcher [dir]: fzf over windows; a query matching none (or alt-enter) creates a window named after it,
 # in a dir picked from git repos among the children of dir (default $PWD) and its parent, or typed as a path
-# (./ and ../ relative to dir; bare names relative to the parent, then dir); tab completes a typed path
+# relative to the parent (the shown dir); tab completes a typed path
 complete_path() {
-	local q=$1 dir=$SWITCHER_DIR shown='' root rest=$1 out x
+	local q=$1 base shown='' root rest=$1 out x
+	base=$(dirname -- "$SWITCHER_DIR")
 	local -a m
 	case $q in
 	\~|\~/*) shown=\~ root=$HOME rest=${q#\~} ;;
 	/*) root='' ;;
-	.|..|./*|../*) root=$dir/ ;;
-	*) root=$(dirname -- "$dir")/
-		compgen -d -- "$root$q" >/dev/null || root=$dir/ ;;
+	*) root=${base%/}/ ;;
 	esac
 	mapfile -t m < <(compgen -d -- "$root$rest")
 	if ((${#m[@]} == 0)); then
@@ -65,8 +64,7 @@ while :; do
 	\~/*) path=$HOME/${path#"~/"} ;;
 	/*) ;;
 	.) path=$base ;;
-	..|./*|../*) path=$dir/$path ;;
-	*) [ -d "$base/$path" ] || [ ! -d "$dir/$path" ] && path=$base/$path || path=$dir/$path ;;
+	*) path=${base%/}/$path ;;
 	esac
 	[ -d "$path" ] && break
 	header="not a directory: $path"
