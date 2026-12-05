@@ -8,7 +8,7 @@ Deploys `.claude/` → `~/.claude`; `~/.claude` stays a real dir (runtime state)
 - `hooks/herdr-agent-state.sh` — herdr session-identity hook (pane labels/notifications), wired into `hooks.SessionStart`.
 - `hooks/tmux-agent-state.sh` — maps Claude hook events to tmux agent states via `~/.tmux/scripts/agent-report`; no-op outside tmux.
 - `hooks/tester-bash-guard.sh` — PreToolUse guard wired in `agents/tester.md` frontmatter; Bash allowlist of test/lint runners, exit 2 otherwise.
-- `hooks/builder-bash-guard.sh` — PreToolUse guard wired in `agents/builder.md`; Bash allowlist of build commands + `podman images|inspect` (no podman run/push/rm/mounts), exit 2 otherwise.
+- `hooks/builder-bash-guard.sh` — PreToolUse guard wired in `agents/builder.md`; Bash allowlist of build commands + `podman images|inspect` + plain `echo` (no podman run/push/rm/mounts), exit 2 otherwise.
 - `skills/*/SKILL.md` — user skills (`fork-agent`, `init-agents`, `cleanup-agents`, `fix-issues`).
 - `agents/tester.md` — Haiku subagent that runs tests and reports failures; no edit tools, Bash gated by `tester-bash-guard.sh`.
 - `agents/builder.md` — Haiku subagent that runs builds in the background and reports raw errors; no edit tools, Bash gated by `builder-bash-guard.sh`.
