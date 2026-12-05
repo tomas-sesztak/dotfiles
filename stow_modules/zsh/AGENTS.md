@@ -3,7 +3,7 @@ Deploys `.config/zsh/functions` and `.config/zsh/completions` → `~/.config/zsh
 
 ## Files
 - `functions/init/init.zsh` — entry point; Homebrew paths (incl. gnu-sed `gnubin`) on macOS, then sources everything else.
-- `functions/late/syntax.zsh` — native minimal syntax highlighting (commands green/red, strings, comments, separators), sourced last.
+- `functions/late/syntax.zsh` — native minimal syntax highlighting (commands green/red, strings, comments, separators), recursing into `$()`, backticks and `<()`/`>()`/`=()`; sourced last.
 - `functions/autosuggestions.zsh` — native history autosuggestions (grey ghost text; →/End/`^E` accept).
 - `functions/options.zsh` — global env exports (`EDITOR`, `HELM_REPOSITORY_CONFIG`).
 - `functions/{alias,fzf,history,prompt,oc,weather}.zsh` — shell config and small functions.
