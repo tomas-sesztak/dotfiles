@@ -35,3 +35,15 @@ assert_contains "unknown command is red" $'\e[31ml' "$out"
 
 out=$(drive 'echo')
 assert_contains "known command is green" $'\e[32me' "$out"
+
+out=$(drive 'lsxq | grep')
+assert_contains "command after pipe is green" $'\e[32mg' "$out"
+
+out=$(drive 'echo a || lsxq')
+assert_contains "command after || is red" $'\e[31ml' "$out"
+
+# shellcheck disable=SC2016
+for buf in 'echo $(lsxq)' 'echo "x $(lsxq)"' 'echo `lsxq`' 'cat <(lsxq)' 'echo $(lsxq' 'echo $(echo $(lsxq))'; do
+	out=$(drive "$buf")
+	assert_contains "substitution highlighted: $buf" $'\e[31ml' "$out"
+done
