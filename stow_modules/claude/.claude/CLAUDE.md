@@ -9,6 +9,7 @@
     - Ask before running commands containing prune rm or delete
 - **Safety:** Do not execute destructive file system operations (`rm -rf`, raw database drops) without explicit permission
 - **Testing:** delegate test/lint runs to the `tester` agent
+- **Building:** delegate builds to the `builder` agent
 
 ## Code Style & Formatting
 - Write concise, self-documenting code. Favor strong typing (TypeScript, type hints in Python)
