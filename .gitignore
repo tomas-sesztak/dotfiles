@@ -6,6 +6,7 @@ stow_modules/claude/.claude/**
 !stow_modules/claude/.claude/hooks/herdr-agent-state.sh
 !stow_modules/claude/.claude/hooks/tmux-agent-state.sh
 !stow_modules/claude/.claude/hooks/tester-bash-guard.sh
+!stow_modules/claude/.claude/hooks/builder-bash-guard.sh
 !stow_modules/claude/.claude/skills/
 !stow_modules/claude/.claude/skills/fork-agent/
 !stow_modules/claude/.claude/skills/fork-agent/SKILL.md
@@ -17,6 +18,7 @@ stow_modules/claude/.claude/**
 !stow_modules/claude/.claude/skills/cleanup-agents/SKILL.md
 !stow_modules/claude/.claude/agents/
 !stow_modules/claude/.claude/agents/tester.md
+!stow_modules/claude/.claude/agents/builder.md
 
 stow_modules/herdr/.config/herdr/**
 !stow_modules/herdr/.config/herdr/config.toml
