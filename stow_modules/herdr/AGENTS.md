@@ -10,6 +10,3 @@ Deploys `.config/herdr/` → `~/.config/herdr` (whole dir stowed).
 
 ## Tests
 - `tests/setup-script.sh` (stow link); `make lint` parses `config.toml`.
-
-## TODO
-- none

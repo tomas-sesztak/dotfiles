@@ -23,6 +23,3 @@ Deploys `.claude/` → `~/.claude`; `~/.claude` stays a real dir (runtime state)
 
 ## Tests
 - `tests/hooks.sh` (tmux state hook, tester and builder Bash guards), `tests/setup-script.sh` (stow link).
-
-## TODO
-- none

@@ -21,6 +21,3 @@ Local only (no git hooks or test CI); run via `make` (`lint`, `unit`, `integrati
 - Each test script runs even after an earlier one fails; a script with zero passes counts as failed.
 - `make lint`: `zsh -n`, `bash -n`, `shellcheck`, `jq` for JSON, `tomllib` for TOML.
 - New test scripts must be added to the `unit` or `integration` list in `Makefile`.
-
-## TODO
-- none

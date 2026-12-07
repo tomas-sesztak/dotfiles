@@ -13,6 +13,3 @@ Deploys `.vimrc` → `~/.vimrc` and `.vim/` → `~/.vim` (whole dir stowed, full
 
 ## Tests
 - `tests/editors.sh`.
-
-## TODO
-- none

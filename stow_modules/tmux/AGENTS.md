@@ -28,6 +28,3 @@ Deploys `.tmux/` → `~/.tmux` (whole dir stowed, fully tracked, no runtime stat
 
 ## Tests
 - `tests/tmux.sh`, `tests/setup-script.sh`.
-
-## TODO
-- none
