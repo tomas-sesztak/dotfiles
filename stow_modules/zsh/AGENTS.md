@@ -36,6 +36,3 @@ Deploys `.config/zsh/functions` and `.config/zsh/completions` → `~/.config/zsh
 
 ## Tests
 - `tests/tmux.sh` (agent scripts under tmux), `tests/sanitize.sh`, `tests/setup-script.sh`, `tests/brew.sh`, `tests/dotfiles-update.sh`, `tests/zsh-plugins.sh`.
-
-## TODO
-- none
