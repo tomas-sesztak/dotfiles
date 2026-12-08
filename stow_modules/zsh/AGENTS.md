@@ -7,6 +7,7 @@ Deploys `.config/zsh/functions` and `.config/zsh/completions` → `~/.config/zsh
 - `functions/autosuggestions.zsh` — native history autosuggestions (grey ghost text; →/End/`^E` accept).
 - `functions/options.zsh` — global env exports (`EDITOR`, `HELM_REPOSITORY_CONFIG`).
 - `functions/{alias,fzf,history,prompt,oc,weather}.zsh` — shell config and small functions.
+- `functions/kube.zsh` — current kubeconfig cluster/namespace for the prompt.
 - `functions/vi-mode.zsh` — vi line editing; sets tmux pane option `@vimode` via ZLE hooks.
 - `functions/brew.zsh` — `brew_update` (see `homebrew/AGENTS.md`).
 - `functions/dotfiles-update.zsh` — `dotfiles-update`: updates the checkout to `origin/main`, redeploys, shows new commits in `less`.
@@ -21,6 +22,7 @@ Deploys `.config/zsh/functions` and `.config/zsh/completions` → `~/.config/zsh
 - `~/.zshrc` is user-owned, not tracked; `setup.sh deploy` appends a `source <repo>/…/functions/init/init.zsh` line if missing and replaces a stale stowed `~/.zshrc` symlink.
 - Autosuggestions/highlighting are native (no brew or system plugin packages): `line-pre-redraw` hooks that must return 0 (a failing hook stops later ones), each owning its `region_highlight` entries via `memo=autosuggest`/`memo=synhl` (zsh ≥ 5.9).
 - `init.zsh` globs and sources `functions/**/*.zsh` except `init/` and `late/`, then `late/*.zsh`; syntax highlighting must load after all ZLE widgets.
+- Kube prompt reads kubeconfig only (no `oc`/`kubectl`, no network), so an expired login still shows; OpenShift cluster names come from the matching `server:` URL.
 - Completion files are tracked; regenerate via `generate_completions()` and commit the diff.
 - Agent scripts auto-detect the multiplexer: herdr first (`$HERDR_ENV`/`$HERDR_WORKSPACE_ID`), then tmux (`$TMUX`); error outside both. All take `-h`/`--help`.
 - Each tmux/herdr implementation lives in its own file; top-level files hold only the dispatcher and `-help`.
@@ -35,7 +37,4 @@ Deploys `.config/zsh/functions` and `.config/zsh/completions` → `~/.config/zsh
 - `cleanup-agents` under tmux: a window is closable once every live agent pane (`@agent_cmd` match) is idle/done and no unreported `claude`/`copilot`/`node` process runs in it.
 
 ## Tests
-- `tests/tmux.sh` (agent scripts under tmux), `tests/sanitize.sh`, `tests/setup-script.sh`, `tests/brew.sh`, `tests/dotfiles-update.sh`, `tests/zsh-plugins.sh`.
-
-## TODO
-- none
+- `tests/tmux.sh` (agent scripts under tmux), `tests/sanitize.sh`, `tests/setup-script.sh`, `tests/brew.sh`, `tests/dotfiles-update.sh`, `tests/zsh-plugins.sh`, `tests/kube-prompt.sh`.

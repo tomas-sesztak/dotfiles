@@ -71,6 +71,7 @@ _prompt_precmd() {
   print -P ''
   vcs_info
   _prompt_git_update
+  _prompt_kube_update
   _PROMPT_GIT_INFO=""
   [[ -n $vcs_info_msg_0_ ]] && _PROMPT_GIT_INFO="${_PROMPT_GIT_COLOR}${ZSH_THEME_GIT_PROMPT_PREFIX}%F{#c0caf5}${vcs_info_msg_0_}%f"
 }
@@ -103,7 +104,7 @@ _prompt_setup() {
   ZSH_THEME_GIT_PROMPT_AHEAD=$'%B%F{#9ece6a}\u2191%f%b '
 
   _prompt_git_branch
-  PROMPT=$'%F{#c0caf5}%n%f@%F{#7aa2f7}%m:%F{#c0caf5}%~ ${_PROMPT_GIT_INFO} ${_PROMPT_GIT_STATUS}\n%B%F{#7aa2f7}>%f%b '
+  PROMPT=$'%F{#c0caf5}%n%f@%F{#7aa2f7}%m:%F{#c0caf5}%~${_PROMPT_GIT_INFO:+ $_PROMPT_GIT_INFO}${_PROMPT_GIT_STATUS:+ $_PROMPT_GIT_STATUS}${_PROMPT_KUBE_INFO:+ $_PROMPT_KUBE_INFO}\n%B%F{#7aa2f7}>%f%b '
 }
 
 _prompt_setup

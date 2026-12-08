@@ -17,6 +17,3 @@ Deploys `.config/nvim/` → `~/.config/nvim` (whole dir stowed, fully tracked, n
 
 ## Tests
 - `tests/editors.sh` (headless startup without errors; buffer picker with crafted names).
-
-## TODO
-- none

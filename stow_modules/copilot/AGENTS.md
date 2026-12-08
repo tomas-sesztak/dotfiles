@@ -19,6 +19,3 @@ Deploys `.copilot/` → `~/.copilot` (whole dir stowed).
 
 ## Tests
 - `tests/guard.sh`, `tests/hooks.sh`.
-
-## TODO
-- none

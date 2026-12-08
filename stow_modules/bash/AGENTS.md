@@ -6,6 +6,3 @@ Deploys `.bashrc` → `~/.bashrc`.
 
 ## Decisions
 - `.bash_profile`/`.bash_logout` stay unmanaged; `.bash_history` is runtime state, excluded.
-
-## TODO
-- none
