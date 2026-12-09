@@ -17,7 +17,7 @@ Local only (no git hooks or test CI); run via `make` (`lint`, `unit`, `integrati
 - `editors.sh` (integration) — nvim and vim start without errors; nvim buffer picker with crafted names, via a stub `fzf`.
 
 ## Decisions
-- Tests never touch the real setup: temp `HOME`, unset `TMUX`/`HERDR_*`/`GIT_DIR`, isolated git config.
+- Tests never touch the real setup: temp `HOME`, unset `TMUX`/`GIT_DIR`, isolated git config.
 - Use `command tmux -S <sock> -f /dev/null …`; `tmux` is a shell alias that swallows flags.
 - Each test script runs even after an earlier one fails; a script with zero passes counts as failed.
 - `make lint`: `zsh -n`, `bash -n`, `shellcheck`, `jq` for JSON, `tomllib` for TOML.
