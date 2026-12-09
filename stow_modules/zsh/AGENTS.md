@@ -20,6 +20,7 @@ Deploys `.config/zsh/functions` and `.config/zsh/completions` → `~/.config/zsh
 
 ## Decisions
 - `~/.zshrc` is user-owned, not tracked; `setup.sh deploy` appends a `source <repo>/…/functions/init/init.zsh` line if missing and replaces a stale stowed `~/.zshrc` symlink.
+- Highlighting runs with `noequals`: the `${~…}` token match would equals-expand `=`-leading tokens (`zsh: * not found`).
 - Autosuggestions/highlighting are native (no brew or system plugin packages): `line-pre-redraw` hooks that must return 0 (a failing hook stops later ones), each owning its `region_highlight` entries via `memo=autosuggest`/`memo=synhl` (zsh ≥ 5.9).
 - `init.zsh` globs and sources `functions/**/*.zsh` except `init/` and `late/`, then `late/*.zsh`; syntax highlighting must load after all ZLE widgets.
 - Kube prompt reads kubeconfig only (no `oc`/`kubectl`, no network), so an expired login still shows; OpenShift cluster names come from the matching `server:` URL.

@@ -4,6 +4,7 @@
 autoload -Uz add-zle-hook-widget
 
 function _synhl_update() {
+  setopt localoptions noequals
   region_highlight=( ${region_highlight:#*memo=synhl*} )
   _synhl_parse "$BUFFER" 0
   return 0
