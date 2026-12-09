@@ -11,7 +11,7 @@ Deploys `.config/zsh/functions` and `.config/zsh/completions` → `~/.config/zsh
 - `functions/vi-mode.zsh` — vi line editing; sets tmux pane option `@vimode` via ZLE hooks.
 - `functions/brew.zsh` — `brew_update` (see `homebrew/AGENTS.md`).
 - `functions/dotfiles-update.zsh` — `dotfiles-update`: updates the checkout to `origin/main`, redeploys, shows new commits in `less`.
-- `functions/completions.zsh` — `generate_completions()`.
+- `functions/completions.zsh` — `COMPLETIONS_MANAGED` generator list and `generate_completions()`.
 - `functions/{init-agents,fork-agent,cleanup-agents}.zsh` — dispatchers and `-help` functions.
 - `functions/tmux/*-tmux.zsh`, `functions/herdr/*-herdr.zsh` — per-multiplexer implementations.
 - `functions/herdr/herdr-reset.zsh` — `herdr-reset [-y]`: closes every workspace (current one last), opens a fresh one in `$HOME`; prompts unless `-y`.
@@ -24,6 +24,7 @@ Deploys `.config/zsh/functions` and `.config/zsh/completions` → `~/.config/zsh
 - `init.zsh` globs and sources `functions/**/*.zsh` except `init/` and `late/`, then `late/*.zsh`; syntax highlighting must load after all ZLE widgets.
 - Kube prompt reads kubeconfig only (no `oc`/`kubectl`, no network), so an expired login still shows; OpenShift cluster names come from the matching `server:` URL.
 - Completion files are tracked; regenerate via `generate_completions()` and commit the diff.
+- Every Brewfile tool with a zsh completion generator is in `COMPLETIONS_MANAGED`, even if brew ships one, so completions work without brew; tools not installed are skipped (file kept). No generator: butane, kubeseal, shfmt, shellcheck, yamllint, ipcalc. `fd` excluded: shadowed by the `fd` function in `fzf.zsh`.
 - Agent scripts auto-detect the multiplexer: herdr first (`$HERDR_ENV`/`$HERDR_WORKSPACE_ID`), then tmux (`$TMUX`); error outside both. All take `-h`/`--help`.
 - Each tmux/herdr implementation lives in its own file; top-level files hold only the dispatcher and `-help`.
 - `init-agents -a <agent> -p <path>`: one window/workspace per top-level git repo under `<path>`, launching `<agent>` where missing; herdr mode auto-starts the herdr server.
