@@ -20,8 +20,6 @@ Requires GNU Stow.
 | `bash/` | `~/.bashrc` | Single file; `.bash_profile`, `.bash_logout` and `.bash_history` left unmanaged. |
 | `claude/` | `~/.claude` | Config, hooks and skills tracked; runtime/secret state excluded via `.gitignore` allowlist. |
 | `copilot/` | `~/.copilot` | Whole directory tracked; `copilot-instructions.md` is maintained separately from Claude's `CLAUDE.md`. |
-| `herdr/` | `~/.config/herdr` | Config and scripts tracked; runtime state excluded via `.gitignore` allowlist. |
-| `herdr-core/` | `~/.config/herdr-core` | Whole directory tracked (`hc` keeps state elsewhere). Install: `curl -fsSL https://releases.herdr.dev/core/install.sh \| sh`; update with `hc update`. |
 | `homebrew/` | `~/.Brewfile_dotfiles` | Single file; `brew_update` merges it with an optional user-owned `~/.Brewfile` (unique entries) and syncs Homebrew to the result. |
 | `nvim/` | `~/.config/nvim` | Whole directory tracked. |
 | `tmux/` | `~/.tmux` | Whole directory tracked; `~/.tmux.conf` stays user-owned — `setup.sh deploy` appends a `source-file …/.tmux/tmux.conf` line to it. The status bar shows the checkout's version (`git describe --tags`) and `⬇ dotfiles vX.Y.Z` (the version on `origin/main`) when it has unpulled commits (fetched in the background at most hourly); run `dotfiles-update` to update, redeploy and see what's new. |
@@ -30,70 +28,70 @@ Requires GNU Stow.
 
 ## Hotkeys
 
-Leader (nvim, vim): `<Space>`. Prefix (tmux, herdr): `C-a`. ❌ = not supported/configured.
+Leader (nvim, vim): `<Space>`. Prefix (tmux): `C-a`. ❌ = not supported/configured.
 
 ### Pane & window movement
 
-Same keys everywhere; nvim, vim and herdr hand off to the neighbouring editor/multiplexer
-pane at the split edge (vim: tmux only).
+Same keys everywhere; nvim and vim hand off to the neighbouring tmux pane at the split
+edge.
 
-| Action | nvim | vim | tmux | herdr |
-|---|---|---|---|---|
-| Move focus left | `<C-h>` | `<C-h>` | `<C-h>` | `<C-h>` |
-| Move focus down | `<C-j>` | `<C-j>` | `<C-j>` | `<C-j>` |
-| Move focus up | `<C-k>` | `<C-k>` | `<C-k>` | `<C-k>` |
-| Move focus right | `<C-l>` | `<C-l>` | `<C-l>` | `<C-l>` |
+| Action | nvim | vim | tmux |
+|---|---|---|---|
+| Move focus left | `<C-h>` | `<C-h>` | `<C-h>` |
+| Move focus down | `<C-j>` | `<C-j>` | `<C-j>` |
+| Move focus up | `<C-k>` | `<C-k>` | `<C-k>` |
+| Move focus right | `<C-l>` | `<C-l>` | `<C-l>` |
 
 ### Splits & panes
 
-| Action | nvim | vim | tmux | herdr |
-|---|---|---|---|---|
-| Split vertically | `<leader>sv` | `<leader>sv` | `<prefix> v` | `<prefix> v` |
-| Split horizontally | `<leader>sh` | `<leader>sh` | `<prefix> h` | `<prefix> h` |
-| Make splits equal size | `<leader>se` | `<leader>se` | ❌ | ❌ |
-| Close current split/pane | `<leader>sx` | `<leader>sx` | ❌ | ❌ |
-| Toggle fullscreen (zoom) pane | ❌ | ❌ | `<prefix> z` | ❌ |
-| Reload config | ❌ | `<leader>r` | `<prefix> r` | `<prefix> r` |
+| Action | nvim | vim | tmux |
+|---|---|---|---|
+| Split vertically | `<leader>sv` | `<leader>sv` | `<prefix> v` |
+| Split horizontally | `<leader>sh` | `<leader>sh` | `<prefix> h` |
+| Make splits equal size | `<leader>se` | `<leader>se` | ❌ |
+| Close current split/pane | `<leader>sx` | `<leader>sx` | ❌ |
+| Toggle fullscreen (zoom) pane | ❌ | ❌ | `<prefix> z` |
+| Reload config | ❌ | `<leader>r` | `<prefix> r` |
 
 ### Tabs, windows & workspaces
 
-| Action | nvim | vim | tmux | herdr |
-|---|---|---|---|---|
-| Open new tab/window | `<leader>to` | `<leader>to` | ❌ | ❌ |
-| Close current tab | `<leader>tx` | `<leader>tx` | ❌ | ❌ |
-| Go to next tab/workspace | `<leader>tn` | `<leader>tn` | ❌ | `<prefix> }` |
-| Go to previous tab/workspace | `<leader>tp` | `<leader>tp` | ❌ | `<prefix> {` |
-| Open current buffer in new tab | `<leader>tf` | `<leader>tf` | ❌ | ❌ |
-| Switch to tab/window #1-9 | `<leader>t1` … `<leader>t9` | `<leader>t1` … `<leader>t9` | ❌ | ❌ |
-| Fuzzy window switcher (no match / `alt-enter`: new window, pick git repo dir, `tab` completes typed path) | ❌ | ❌ | `<prefix> w` | ❌ |
-| Fuzzy agent picker (blocked → done → working → idle) | ❌ | ❌ | `<prefix> a` | ❌ |
+| Action | nvim | vim | tmux |
+|---|---|---|---|
+| Open new tab/window | `<leader>to` | `<leader>to` | ❌ |
+| Close current tab | `<leader>tx` | `<leader>tx` | ❌ |
+| Go to next tab/workspace | `<leader>tn` | `<leader>tn` | ❌ |
+| Go to previous tab/workspace | `<leader>tp` | `<leader>tp` | ❌ |
+| Open current buffer in new tab | `<leader>tf` | `<leader>tf` | ❌ |
+| Switch to tab/window #1-9 | `<leader>t1` … `<leader>t9` | `<leader>t1` … `<leader>t9` | ❌ |
+| Fuzzy window switcher (no match / `alt-enter`: new window, pick git repo dir, `tab` completes typed path) | ❌ | ❌ | `<prefix> w` |
+| Fuzzy agent picker (blocked → done → working → idle) | ❌ | ❌ | `<prefix> a` |
 
 ### Fuzzy find
 
-| Action | nvim | vim | tmux | herdr |
-|---|---|---|---|---|
-| File name search | `<leader>ff` | `<leader>ff` | ❌ | ❌ |
-| File content search | `<leader>fs` | `<leader>fs` | ❌ | ❌ |
-| Buffer switcher | `<leader>fb` | `<leader>fb` | ❌ | ❌ |
+| Action | nvim | vim | tmux |
+|---|---|---|---|
+| File name search | `<leader>ff` | `<leader>ff` | ❌ |
+| File content search | `<leader>fs` | `<leader>fs` | ❌ |
+| Buffer switcher | `<leader>fb` | `<leader>fb` | ❌ |
 
 ### Editing
 
-| Action | nvim | vim | tmux | herdr |
-|---|---|---|---|---|
-| Exit insert mode | `jk` | `jk` | ❌ | ❌ |
-| Exit visual mode | `jk` | `jk` | ❌ | ❌ |
-| Clear search highlights | `<leader>,` | `<leader>,` | ❌ | ❌ |
-| Increment number | `<leader>+` | `<leader>+` | ❌ | ❌ |
-| Decrement number | `<leader>-` | `<leader>-` | ❌ | ❌ |
+| Action | nvim | vim | tmux |
+|---|---|---|---|
+| Exit insert mode | `jk` | `jk` | ❌ |
+| Exit visual mode | `jk` | `jk` | ❌ |
+| Clear search highlights | `<leader>,` | `<leader>,` | ❌ |
+| Increment number | `<leader>+` | `<leader>+` | ❌ |
+| Decrement number | `<leader>-` | `<leader>-` | ❌ |
 
 ### LSP
 
-| Action | nvim | vim | tmux | herdr |
-|---|---|---|---|---|
-| Open diagnostic float | `<leader>ds` | ❌ | ❌ | ❌ |
-| Trigger completion (insert mode) | `<C-Space>` | ❌ | ❌ | ❌ |
-| Format buffer | `<leader>cf` | ❌ | ❌ | ❌ |
-| Navigate completion popup (insert mode) | `<C-j>` / `<C-k>` | ❌ | ❌ | ❌ |
+| Action | nvim | vim | tmux |
+|---|---|---|---|
+| Open diagnostic float | `<leader>ds` | ❌ | ❌ |
+| Trigger completion (insert mode) | `<C-Space>` | ❌ | ❌ |
+| Format buffer | `<leader>cf` | ❌ | ❌ |
+| Navigate completion popup (insert mode) | `<C-j>` / `<C-k>` | ❌ | ❌ |
 
 ### Shell (zsh)
 

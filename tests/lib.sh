@@ -17,7 +17,7 @@ export XDG_STATE_HOME="$HOME/.local/state" XDG_CACHE_HOME="$HOME/.cache"
 mkdir -p "$HOME"
 
 # a test run from a live session must not reach the real multiplexers
-unset TMUX TMUX_PANE HERDR_ENV HERDR_WORKSPACE_ID HC_TERMINAL_ID HC_SESSION HC_SOCKET GIT_DIR GIT_WORK_TREE
+unset TMUX TMUX_PANE GIT_DIR GIT_WORK_TREE
 
 export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
 export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.com

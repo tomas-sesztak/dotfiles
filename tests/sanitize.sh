@@ -14,7 +14,7 @@ check() {
 	local result
 	result=$(sanitize "$1")
 	assert_eq "sanitize '$1'" "$2" "$result"
-	assert_true "'$result' fits herdr's name rule" grep -Eq '^[a-z][a-z0-9_-]{0,31}$' <<<"$result"
+	assert_true "'$result' fits agent name rule" grep -Eq '^[a-z][a-z0-9_-]{0,31}$' <<<"$result"
 }
 
 check myrepo myrepo

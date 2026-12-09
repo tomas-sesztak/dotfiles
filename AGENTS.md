@@ -20,6 +20,6 @@
 ## Current State
 - `setup.sh [deploy|undeploy] [--no-claude]`: auto-discovers each top-level dir under `stow_modules/` as a Stow package and runs `stow -R`/`stow -D` against `$HOME`; `--no-claude` skips `claude/`. Stow ignores `AGENTS.md` so per-package docs aren't deployed.
 - File maps and decisions live in per-area `AGENTS.md` files; read the relevant one before changing that area and keep it current:
-	- `stow_modules/<pkg>/AGENTS.md`: `bash`, `claude`, `copilot`, `herdr`, `herdr-core`, `homebrew`, `nvim`, `tmux`, `vim`, `zsh`
+	- `stow_modules/<pkg>/AGENTS.md`: `bash`, `claude`, `copilot`, `homebrew`, `nvim`, `tmux`, `vim`, `zsh`
 	- `tests/AGENTS.md`
 - `.claude/agents/release.md`: repo-local Sonnet agent for develop → main releases; picks version/notes, merges, tags and closes released issues without an approval stop.
