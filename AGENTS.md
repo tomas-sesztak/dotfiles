@@ -22,4 +22,4 @@
 - File maps and decisions live in per-area `AGENTS.md` files; read the relevant one before changing that area and keep it current:
 	- `stow_modules/<pkg>/AGENTS.md`: `bash`, `claude`, `copilot`, `herdr`, `homebrew`, `nvim`, `tmux`, `vim`, `zsh`
 	- `tests/AGENTS.md`
-- `.claude/agents/release.md`: repo-local Sonnet agent for develop → main releases; picks version/notes, merges and tags without an approval stop.
+- `.claude/agents/release.md`: repo-local Sonnet agent for develop → main releases; picks version/notes, merges, tags and closes released issues without an approval stop.

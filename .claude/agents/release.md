@@ -12,14 +12,16 @@ Runs end to end without stopping for approval: being invoked is the user's go-ah
 1. Require a clean tree. `git fetch --tags origin`, `git checkout develop`, `git pull --ff-only`.
 2. Last release: `git describe --tags --abbrev=0 origin/main`. Changes: `git log origin/main..origin/develop --first-parent --oneline`. If empty, stop: nothing to release.
 3. Bump (SemVer, per AGENTS.md): public API = deploy contract (`setup.sh` CLI/flags, stow package names, deployed paths). MAJOR = breaking that contract (removed/renamed flag or package, moved deployed path, deploy fails or needs a manual step), MINOR = features and hotkey changes, PATCH = fixes/docs/chore only. Chore = changes outside the contract and hotkeys (e.g. Brewfile entries, tooling, tests, agent config), even if typed `feat`; commit type doesn't decide the bump. Pick the lowest bump that fits; when proposing MAJOR, name the contract item that breaks. Inspect PR diffs (`gh pr view <n> --json title,body,files`) when a subject doesn't make the impact clear.
+   Issues: PRs into `develop` don't close issues (GitHub only acts on closing keywords when merging into `main`). For each released PR, `gh pr view <n> --json body -q .body | grep -oiE '\b(close[sd]?|fix(e[sd])?|resolve[sd]?)\b:? +#[0-9]+' | grep -oE '[0-9]+$'`; dedupe, keep only open ones (`gh issue view <i> --json state`).
 4. Release PR:
    - title: `Release vX.Y.Z`
-   - body: `## Release vX.Y.Z`, then `### Features` / `### Changed` (hotkey renames/removals, behaviour changes) / `### Fixes` / `### Docs` / `### Chore` (only non-empty), one bullet per change with `(#PR)`, ending with the attribution footer from your instructions.
+   - body: `## Release vX.Y.Z`, then `### Features` / `### Changed` (hotkey renames/removals, behaviour changes) / `### Fixes` / `### Docs` / `### Chore` (only non-empty), one bullet per change with `(#PR)`, then `### Issues` with one `Closes #<i>` line per collected issue (omit if none), ending with the attribution footer from your instructions.
 5. `gh pr create --base main --head develop --title ... --body ...`
 6. `gh pr merge <n> --merge` (never `--delete-branch`).
 7. `git fetch origin`; merge commit = `gh pr view <n> --json mergeCommit -q .mergeCommit.oid`.
 8. `git tag -a vX.Y.Z -m vX.Y.Z <merge-commit>`, `git push origin vX.Y.Z`.
-9. Report version, bump reasoning, release notes, PR URL, merge SHA, tag.
+9. For each collected issue still open (`gh issue view <i> --json state`), `gh issue close <i> -c "Released in vX.Y.Z"`.
+10. Report version, bump reasoning, release notes, PR URL, merge SHA, tag, closed issues.
 
 ## Never
 - delete `develop` (local or remote), force-push, push directly to `main`, move or reuse an existing tag.
