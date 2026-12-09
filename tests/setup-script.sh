@@ -26,6 +26,7 @@ assert_deployed() {
 	assert_true ".Brewfile_dotfiles" links_to "$HOME/.Brewfile_dotfiles" "$MODULES/homebrew/.Brewfile_dotfiles"
 	assert_true ".config/nvim" links_to "$HOME/.config/nvim" "$MODULES/nvim/.config/nvim"
 	assert_true ".config/herdr" links_to "$HOME/.config/herdr" "$MODULES/herdr/.config/herdr"
+	assert_true ".config/herdr-core" links_to "$HOME/.config/herdr-core" "$MODULES/herdr-core/.config/herdr-core"
 	# stow folds these at ~/.config/zsh, so the link sits one level up
 	assert_true ".config/zsh/functions" test "$HOME/.config/zsh/functions" -ef "$MODULES/zsh/.config/zsh/functions"
 	assert_true ".config/zsh/completions" test "$HOME/.config/zsh/completions" -ef "$MODULES/zsh/.config/zsh/completions"
@@ -51,7 +52,7 @@ assert_eq "redeploy keeps one .zshrc line" 1 "$(source_lines "$HOME/.zshrc" "$ZS
 assert_eq "redeploy keeps one .tmux.conf line" 1 "$(source_lines "$HOME/.tmux.conf" "$TMUX_INIT")"
 
 assert_status "undeploy" 0 "$SETUP" undeploy
-for path in .vimrc .vim .bashrc .tmux .copilot .claude .Brewfile_dotfiles .config/nvim .config/herdr .config/zsh/functions; do
+for path in .vimrc .vim .bashrc .tmux .copilot .claude .Brewfile_dotfiles .config/nvim .config/herdr .config/herdr-core .config/zsh/functions; do
 	assert_true "undeploy removes $path" absent "$HOME/$path"
 done
 
