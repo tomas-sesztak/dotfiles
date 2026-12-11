@@ -85,6 +85,22 @@ assert_true "undeploy --no-claude keeps ~/.claude" links_to "$HOME/.claude" "$MO
 assert_true "undeploy --no-claude removes the rest" absent "$HOME/.vimrc"
 
 fresh_home
+"$SETUP" deploy >/dev/null
+mkdir -p "$HOME/Documents" "$SANDBOX/outside"
+rel_modules="$(python3 -c 'import os, sys; print(os.path.relpath(sys.argv[1], sys.argv[2]))' "$MODULES" "$HOME/.config")"
+ln -s "$rel_modules/gone/.config/gone" "$HOME/.config/gone"
+ln -s "$MODULES/gone/.gone" "$HOME/.gone"
+ln -s "$SANDBOX/outside/missing" "$HOME/.config/foreign"
+ln -s "$MODULES/gone/x" "$HOME/Documents/x"
+output=$("$SETUP" deploy)
+assert_true "prunes dangling relative repo link" absent "$HOME/.config/gone"
+assert_true "prunes dangling absolute repo link" absent "$HOME/.gone"
+assert_contains "reports pruned link" "removed dangling link: ~/.gone" "$output"
+assert_true "keeps dangling non-repo link" test -L "$HOME/.config/foreign"
+assert_true "skips unscanned dirs" test -L "$HOME/Documents/x"
+assert_deployed
+
+fresh_home
 printf 'mine\n' >"$HOME/.vimrc"
 assert_status "conflict fails" 1 "$SETUP" deploy
 assert_eq "conflict keeps the real file" mine "$(cat "$HOME/.vimrc")"
