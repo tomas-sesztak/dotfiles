@@ -2,7 +2,6 @@
 export COMPLETIONS_MANAGED=(
   "gh completion -s zsh"
   "oc completion zsh"
-  "herdr completion zsh"
   "argocd completion zsh"
   "k9s completion zsh"
   "kubectl completion zsh"

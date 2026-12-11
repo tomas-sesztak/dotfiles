@@ -18,8 +18,8 @@
 - every merge to `main` is a release: annotated tag `vMAJOR.MINOR.PATCH` (SemVer) on the merge commit; public API = deploy contract (`setup.sh` CLI/flags, stow package names, deployed paths in `$HOME`); MAJOR = breaking that contract (removed/renamed flag or package, moved deployed path, deploy fails or needs a manual step), MINOR = features and hotkey changes (add/rename/remove, noted under `### Changed`), PATCH = fixes/docs/chore
 
 ## Current State
-- `setup.sh [deploy|undeploy] [--no-claude]`: auto-discovers each top-level dir under `stow_modules/` as a Stow package and runs `stow -R`/`stow -D` against `$HOME`; `--no-claude` skips `claude/`. Stow ignores `AGENTS.md` so per-package docs aren't deployed.
+- `setup.sh [deploy|undeploy] [--no-claude]`: auto-discovers each top-level dir under `stow_modules/` as a Stow package and runs `stow -R`/`stow -D` against `$HOME`; `--no-claude` skips `claude/`. Deploy first removes dangling links into the repo (depth 1 of `$HOME` and package-mirrored dirs). Stow ignores `AGENTS.md` so per-package docs aren't deployed.
 - File maps and decisions live in per-area `AGENTS.md` files; read the relevant one before changing that area and keep it current:
-	- `stow_modules/<pkg>/AGENTS.md`: `bash`, `claude`, `copilot`, `herdr`, `homebrew`, `nvim`, `tmux`, `vim`, `zsh`
+	- `stow_modules/<pkg>/AGENTS.md`: `bash`, `claude`, `copilot`, `homebrew`, `nvim`, `tmux`, `vim`, `zsh`
 	- `tests/AGENTS.md`
 - `.claude/agents/release.md`: repo-local Sonnet agent for develop → main releases; picks version/notes, merges, tags and closes released issues without an approval stop.

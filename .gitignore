@@ -3,7 +3,6 @@ stow_modules/claude/.claude/**
 !stow_modules/claude/.claude/settings.json
 !stow_modules/claude/.claude/statusline-command.sh
 !stow_modules/claude/.claude/hooks/
-!stow_modules/claude/.claude/hooks/herdr-agent-state.sh
 !stow_modules/claude/.claude/hooks/tmux-agent-state.sh
 !stow_modules/claude/.claude/hooks/tester-bash-guard.sh
 !stow_modules/claude/.claude/hooks/builder-bash-guard.sh
@@ -19,10 +18,5 @@ stow_modules/claude/.claude/**
 !stow_modules/claude/.claude/agents/
 !stow_modules/claude/.claude/agents/tester.md
 !stow_modules/claude/.claude/agents/builder.md
-
-stow_modules/herdr/.config/herdr/**
-!stow_modules/herdr/.config/herdr/config.toml
-!stow_modules/herdr/.config/herdr/scripts/
-!stow_modules/herdr/.config/herdr/scripts/smart-pane-nav.sh
 
 stow_modules/copilot/.copilot/settings.json.lock

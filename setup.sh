@@ -58,6 +58,48 @@ if [[ ${#packages[@]} -eq 0 ]]; then
 	exit 0
 fi
 
+normalize_path() {
+	local part out=""
+	local IFS=/
+	for part in $1; do
+		case "$part" in
+		"" | .) ;;
+		..) out="${out%/*}" ;;
+		*) out="$out/$part" ;;
+		esac
+	done
+	echo "${out:-/}"
+}
+
+# scans only $HOME and package-mirrored dirs, depth 1; $HOME can be huge
+prune_dangling_links() {
+	local repo dir real link target
+	repo="$(cd -P "$SCRIPT_DIR" && pwd)"
+	{
+		echo "$HOME"
+		(cd "$MODULES_DIR" && find . -mindepth 2 -type d) | while IFS= read -r rel; do
+			rel="${rel#./}"
+			echo "$HOME/${rel#*/}"
+		done
+	} | sort -u | while IFS= read -r dir; do
+		[[ -d "$dir" ]] || continue
+		real="$(cd -P "$dir" && pwd)"
+		[[ "$real/" == "$repo/"* ]] && continue
+		for link in "$dir"/.* "$dir"/*; do
+			[[ -L "$link" && ! -e "$link" ]] || continue
+			target="$(readlink "$link")"
+			[[ "$target" == /* ]] || target="$real/$target"
+			[[ "$(normalize_path "$target")/" == "$repo/"* ]] || continue
+			rm "$link"
+			echo "removed dangling link: ~${link#"$HOME"}"
+		done
+	done
+}
+
+if [[ "$action" == "deploy" ]]; then
+	prune_dangling_links
+fi
+
 # per-package agent docs stay in the repo
 stow "$stow_flag" --ignore='^AGENTS\.md' -t "$HOME" -d "$MODULES_DIR" "${packages[@]}"
 echo "${action}ed: ${packages[*]}"

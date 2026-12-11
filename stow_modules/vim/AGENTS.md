@@ -9,7 +9,7 @@ Deploys `.vimrc` → `~/.vimrc` and `.vim/` → `~/.vim` (whole dir stowed, full
 - `.vim/colors/` — color theme (don't read unless instructed).
 
 ## Decisions
-- `TmuxMove()` falls back to `tmux select-pane` at the split edge; tmux only, no herdr fallback.
+- `TmuxMove()` falls back to `tmux select-pane` at the split edge; tmux only.
 
 ## Tests
 - `tests/editors.sh`.

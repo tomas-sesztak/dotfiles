@@ -47,3 +47,8 @@ for buf in 'echo $(lsxq)' 'echo "x $(lsxq)"' 'echo `lsxq`' 'cat <(lsxq)' 'echo $
 	out=$(drive "$buf")
 	assert_contains "substitution highlighted: $buf" $'\e[31ml' "$out"
 done
+
+for buf in '=' 'echo =' 'echo =ls' 'x=1 ='; do
+	out=$(drive "$buf")
+	assert_not_contains "no equals expansion: $buf" 'not found' "$out"
+done
