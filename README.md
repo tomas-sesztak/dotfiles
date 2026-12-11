@@ -9,7 +9,7 @@ mirroring its target layout (e.g. `stow_modules/nvim/.config/nvim/` → `~/.conf
 Requires GNU Stow.
 
 ```sh
-./setup.sh deploy      # stow all packages into $HOME (safe to re-run)
+./setup.sh deploy      # stow all packages into $HOME (safe to re-run; prunes dangling repo links)
 ./setup.sh undeploy    # remove all symlinks from $HOME
 ```
 
