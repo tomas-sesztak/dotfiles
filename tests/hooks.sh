@@ -75,13 +75,14 @@ guard() {
 	jq -nc --arg c "$1" '{tool_input: {command: $c}}' | sh "$GUARD"
 }
 for c in 'make' 'make -k' 'make -k -C /x lint' 'bash tests/hooks.sh' 'npm test' 'pnpm run lint:fix' 'pytest -q' 'cargo test' 'go test ./...' \
-	'make unit integration' 'make test-fast' 'cargo test -p mycrate' 'pytest --cov=x'; do
+	'make unit integration' 'make test-fast' 'cargo test -p mycrate' 'pytest --cov=x' \
+	'make smoke' 'make -C /x all-tests' 'make smoke-fast'; do
 	assert_status "guard allows: $c" 0 guard "$c"
 done
 # shellcheck disable=SC2016
 for c in '' 'make SHELL=sh' 'make; rm x' 'make && touch x' 'echo a > f' 'sed -i s/a/b/ f' 'git commit' \
 	"make \$(touch $SANDBOX/x)" 'make `id`' 'go test -exec=touch' 'cargo test --config=x' 'cd /x' \
-	'make deploy' 'make -C /x install' 'make clean test' 'cargo clippy --fix' 'go vet -vettool=/x' 'go test -c' \
+	'make deploy' 'make smoke IMAGE=x' 'make -C /x install' 'make clean test' 'cargo clippy --fix' 'go vet -vettool=/x' 'go test -c' \
 	'go test -coverprofile=/x' 'cargo test --target-dir=/x' 'pytest --basetemp=/x' 'pytest --pastebin=all' \
 	'pytest --junitxml=/x' 'pytest -p evil' 'pytest -c /x' 'npm test --script-shell=/x'; do
 	assert_status "guard denies: $c" 2 guard "$c"

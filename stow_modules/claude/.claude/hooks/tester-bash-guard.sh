@@ -3,7 +3,7 @@
 cmd=$(jq -r '.tool_input.command // empty' 2>/dev/null)
 
 deny() {
-	echo "tester-bash-guard: $1; only test/lint runners are allowed (make [-k] [-C dir] [test|check|lint|unit|integration[-*]], bash tests/*.sh, npm/pnpm/yarn test|run lint, pytest, cargo test|clippy|check, go test|vet)" >&2
+	echo "tester-bash-guard: $1; only test/lint runners are allowed (make [-k] [-C dir] [test|check|lint|unit|integration|smoke|all-tests[-*]], bash tests/*.sh, npm/pnpm/yarn test|run lint, pytest, cargo test|clippy|check, go test|vet)" >&2
 	exit 2
 }
 
@@ -14,7 +14,7 @@ esac
 
 arg='[A-Za-z0-9_./:=@,+-]+'
 safe='[A-Za-z0-9_./:@,+-]+'
-target='(test|check|lint|unit|integration)(-[A-Za-z0-9_-]+)?'
+target='(test|check|lint|unit|integration|smoke|all-tests)(-[A-Za-z0-9_-]+)?'
 printf '%s\n' "$cmd" | grep -Eqx \
 	-e "make( (-k|-j[0-9]*|-C $safe|$target))*" \
 	-e "bash tests/[A-Za-z0-9_-]+\.sh" \
