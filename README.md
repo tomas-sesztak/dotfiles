@@ -18,7 +18,7 @@ Requires GNU Stow.
 | Package | Deploys to | Notes |
 |---|---|---|
 | `bash/` | `~/.bashrc` | Single file; `.bash_profile`, `.bash_logout` and `.bash_history` left unmanaged. |
-| `claude/` | `~/.claude` | Config, hooks and skills tracked; runtime/secret state excluded via `.gitignore` allowlist. |
+| `claude/` | `~/.claude` | Config, hooks and agents tracked; runtime/secret state excluded via `.gitignore` allowlist. |
 | `copilot/` | `~/.copilot` | Whole directory tracked; `copilot-instructions.md` is maintained separately from Claude's `CLAUDE.md`. |
 | `homebrew/` | `~/.Brewfile_dotfiles` | Single file; `brew_update` merges it with an optional user-owned `~/.Brewfile` (unique entries) and syncs Homebrew to the result. |
 | `nvim/` | `~/.config/nvim` | Whole directory tracked. |
@@ -116,7 +116,8 @@ Fuzzy commands (fzf; args default to `.`):
 Local only. Tests run in a temp `$HOME` with a private tmux server, so they don't touch your real setup.
 
 ```sh
-make              # everything below
+make              # list targets
+make test         # everything below
 make lint         # syntax checks, shellcheck, JSON and TOML parsing
 make unit         # guard rules, name sanitizer, agent state hooks, brew_update, update check, zsh plugins, kube prompt
 make integration  # setup.sh, tmux config and agent scripts, nvim and vim startup

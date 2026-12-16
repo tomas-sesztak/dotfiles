@@ -3,7 +3,7 @@
 cmd=$(jq -r '.tool_input.command // empty' 2>/dev/null)
 
 deny() {
-	echo "tester-bash-guard: $1; only test/lint runners are allowed (make [-k] [-C dir] [target], bash tests/*.sh, npm/pnpm/yarn test|run lint, pytest, cargo test|clippy|check, go test|vet)" >&2
+	echo "tester-bash-guard: $1; only test/lint runners are allowed (make [-k] [-C dir] [test|check|lint|unit|integration|smoke|all-tests[-*]], bash tests/*.sh, npm/pnpm/yarn test|run lint, pytest, cargo test|clippy|check, go test|vet)" >&2
 	exit 2
 }
 
@@ -14,8 +14,9 @@ esac
 
 arg='[A-Za-z0-9_./:=@,+-]+'
 safe='[A-Za-z0-9_./:@,+-]+'
+target='(test|check|lint|unit|integration|smoke|all-tests)(-[A-Za-z0-9_-]+)?'
 printf '%s\n' "$cmd" | grep -Eqx \
-	-e "make( (-k|-j[0-9]*|-C $safe|[A-Za-z0-9_.-]+))*" \
+	-e "make( (-k|-j[0-9]*|-C $safe|$target))*" \
 	-e "bash tests/[A-Za-z0-9_-]+\.sh" \
 	-e "(npm|pnpm|yarn) (test|run (test|lint)[A-Za-z0-9:_-]*)( $arg)*" \
 	-e "(python3 -m )?pytest( $arg)*" \
@@ -23,7 +24,13 @@ printf '%s\n' "$cmd" | grep -Eqx \
 	-e "go (test|vet)( $arg)*" ||
 	deny "command not allowed"
 
+# flags that write, delete, upload or run arbitrary binaries
 case " $cmd" in
-*" -exec"* | *" -toolexec"* | *" -o"* | *" --config"*) deny "flag not allowed" ;;
+*" -exec"* | *" -toolexec"* | *" -vettool"* | *" -o"* | *" -c" | *" -c "* | *" -coverprofile"* | \
+	*" --config"* | *" --fix"* | *" --basetemp"* | *" --pastebin"* | *" --junitxml"* | *" --junit-xml"* | \
+	*" --target-dir"* | *" --script-shell"* | *" --node-options"*) deny "flag not allowed" ;;
+esac
+case $cmd in
+pytest* | "python3 -m pytest"*) case " $cmd" in *" -p"* | *" -c"*) deny "flag not allowed" ;; esac ;;
 esac
 exit 0
