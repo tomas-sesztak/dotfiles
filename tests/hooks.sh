@@ -91,11 +91,13 @@ assert_true "guard does not evaluate command" test ! -e "$SANDBOX/x"
 
 GUARD="$MODULES/claude/.claude/hooks/builder-bash-guard.sh"
 for c in 'make -C x build' 'cargo build --release' 'go build -o bin/x ./...' 'npm run build:prod' 'npx tsc --noEmit' \
-	'mvn -q package' './gradlew build' 'podman build -t foo:1 -f Containerfile .' 'podman images' 'podman inspect foo:1' 'echo waiting'; do
+	'mvn -q package' './gradlew build' 'podman build -t foo:1 -f Containerfile .' 'podman images' 'podman inspect foo:1' 'echo waiting' \
+	'date' 'date -u +%s' 'date +%FT%T' 'date -Iseconds' 'make' 'make build-image'; do
 	assert_status "builder guard allows: $c" 0 guard "$c"
 done
 # shellcheck disable=SC2016
 for c in '' 'podman run foo' 'podman push foo' 'podman rm x' 'podman image prune' 'podman build -v /:/h .' \
-	'podman build --volume=/:/h .' 'cargo build; rm x' 'cargo test' 'curl x' 'go build -toolexec=touch' 'make SHELL=sh' 'echo a > f' 'echo $(id)' 'echo a; rm x'; do
+	'podman build --volume=/:/h .' 'cargo build; rm x' 'cargo test' 'curl x' 'go build -toolexec=touch' 'make SHELL=sh' 'echo a > f' 'echo $(id)' 'echo a; rm x' \
+	'date -s 2020-01-01' 'date --set=x' 'date -f /etc/passwd' 'date +%s; rm x' 'echo %s' $'date\nrm x' 'make deploy' 'make clean' 'make install' 'make -C x undeploy'; do
 	assert_status "builder guard denies: $c" 2 guard "$c"
 done
