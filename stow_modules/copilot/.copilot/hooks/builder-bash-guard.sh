@@ -3,7 +3,7 @@
 # Port of claude/.claude/hooks/builder-bash-guard.sh; keep the allowlists in sync.
 
 deny() {
-	reason="builder-bash-guard: $1; only build commands are allowed (make [-k] [-C dir] [target], cargo build, go build, npm/pnpm/yarn run build, tsc, cmake --build, mvn compile|package, gradle build|assemble, dotnet build, podman build|images|inspect, echo)"
+	reason="builder-bash-guard: $1; only build commands are allowed (make [-k] [-C dir] [all|build|compile|dist|image|package[-*]], cargo build, go build, npm/pnpm/yarn run build, tsc, cmake --build, mvn compile|package, gradle build|assemble, dotnet build, podman build|images|inspect, echo, date [-u] [-I*|+FORMAT])"
 	if command -v jq >/dev/null 2>&1; then
 		jq -nc --arg r "$reason" '{permissionDecision: "deny", permissionDecisionReason: $r}'
 	else
@@ -19,13 +19,14 @@ cmd=$(jq -er '.toolArgs | (if type == "string" then fromjson else . end) | .comm
 
 [ -n "$cmd" ] || deny "empty command"
 case $cmd in
-*[!A-Za-z0-9_./:=@,+\ -]*) deny "shell metacharacters not allowed" ;;
+*[!A-Za-z0-9_./:=@,+%\ -]*) deny "shell metacharacters not allowed" ;;
 esac
 
 arg='[A-Za-z0-9_./:=@,+-]+'
 safe='[A-Za-z0-9_./:@,+-]+'
+target='(all|build|compile|dist|image|package)(-[A-Za-z0-9_.-]+)?'
 printf '%s\n' "$cmd" | grep -Eqx \
-	-e "make( (-k|-j[0-9]*|-C $safe|[A-Za-z0-9_.-]+))*" \
+	-e "make( (-k|-j[0-9]*|-C $safe|$target))*" \
 	-e "cargo build( $arg)*" \
 	-e "go build( $arg)*" \
 	-e "(npm|pnpm|yarn) run build[A-Za-z0-9:_-]*( $arg)*" \
@@ -35,7 +36,8 @@ printf '%s\n' "$cmd" | grep -Eqx \
 	-e "(\./gradlew|gradle) (build|assemble)( $arg)*" \
 	-e "dotnet build( $arg)*" \
 	-e "podman (build|buildx build|compose build|images|image ls|inspect|image inspect)( $arg)*" \
-	-e "echo( $arg)*" ||
+	-e "echo( $arg)*" \
+	-e "date( -u)?( -I(date|hours|minutes|seconds|ns)?| \+[%A-Za-z0-9:_.-]+)?" ||
 	deny "command not allowed"
 
 case " $cmd" in
