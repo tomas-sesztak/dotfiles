@@ -10,7 +10,7 @@
 - CLAUDE.md / AGENTS.md: Goal and Rules are managed by user, other sections by agents
 - update README.md when hotkeys are changed
 - test every change, note tools used
-- always run `make` before a commit
+- always run `make test` before a commit
 - don't read color themes unless instructed to
 - git: branch from fresh `develop` (not main); open PRs with `gh pr create --base develop`
 - `develop` → `main` promotion is done by the user only
