@@ -116,7 +116,8 @@ Fuzzy commands (fzf; args default to `.`):
 Local only. Tests run in a temp `$HOME` with a private tmux server, so they don't touch your real setup.
 
 ```sh
-make              # everything below
+make              # list targets
+make test         # everything below
 make lint         # syntax checks, shellcheck, JSON and TOML parsing
 make unit         # guard rules, name sanitizer, agent state hooks, brew_update, update check, zsh plugins, kube prompt
 make integration  # setup.sh, tmux config and agent scripts, nvim and vim startup

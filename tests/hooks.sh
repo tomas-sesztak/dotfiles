@@ -74,7 +74,7 @@ GUARD="$MODULES/claude/.claude/hooks/tester-bash-guard.sh"
 guard() {
 	jq -nc --arg c "$1" '{tool_input: {command: $c}}' | sh "$GUARD"
 }
-for c in 'make' 'make -k' 'make -k -C /x lint' 'bash tests/hooks.sh' 'npm test' 'pnpm run lint:fix' 'pytest -q' 'cargo test' 'go test ./...'; do
+for c in 'make' 'make -k' 'make -k test' 'make -k -C /x lint' 'bash tests/hooks.sh' 'npm test' 'pnpm run lint:fix' 'pytest -q' 'cargo test' 'go test ./...'; do
 	assert_status "guard allows: $c" 0 guard "$c"
 done
 # shellcheck disable=SC2016
