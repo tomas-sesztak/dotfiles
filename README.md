@@ -18,7 +18,7 @@ Requires GNU Stow.
 | Package | Deploys to | Notes |
 |---|---|---|
 | `bash/` | `~/.bashrc` | Single file; `.bash_profile`, `.bash_logout` and `.bash_history` left unmanaged. |
-| `claude/` | `~/.claude` | Config, hooks and skills tracked; runtime/secret state excluded via `.gitignore` allowlist. |
+| `claude/` | `~/.claude` | Config, hooks and agents tracked; runtime/secret state excluded via `.gitignore` allowlist. |
 | `copilot/` | `~/.copilot` | Whole directory tracked; `copilot-instructions.md` is maintained separately from Claude's `CLAUDE.md`. |
 | `homebrew/` | `~/.Brewfile_dotfiles` | Single file; `brew_update` merges it with an optional user-owned `~/.Brewfile` (unique entries) and syncs Homebrew to the result. |
 | `nvim/` | `~/.config/nvim` | Whole directory tracked. |
