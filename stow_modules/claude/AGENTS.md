@@ -17,6 +17,7 @@ Deploys `.claude/` → `~/.claude`; `~/.claude` stays a real dir (runtime state)
 - `skills/synced/` is created at runtime by Claude Code skill sync (lands in the repo via the `skills` link); ignored, not tracked.
 - `tester-bash-guard.sh` allowlist is mirrored in `copilot/.copilot/hooks/tester-bash-guard.sh`; keep in sync.
 - tester's no-edit rule is enforced by an agent-scoped hook, not `permissions`, so it doesn't affect the main session.
+- `builder-bash-guard.sh` allowlist is mirrored in `copilot/.copilot/hooks/builder-bash-guard.sh`; keep in sync.
 - builder has no Monitor tool: it runs shell commands outside the Bash guard; `run_in_background` completion notifications suffice.
 - `setup.sh --no-claude` exists so testing other packages doesn't unlink `~/.claude` mid-session.
 
