@@ -1,5 +1,5 @@
 # tests
-Local only (no git hooks or test CI); run via `make` (`lint`, `unit`, `integration`).
+Local only (no git hooks or test CI); run via `make test` (or `lint`, `unit`, `integration`); bare `make` prints help.
 
 ## Files
 - `lib.sh` — sourced by each test: assertions, temp `HOME`/XDG dirs, private tmux socket, pty client (`attach_client`, via `python3`), cleanup trap.
