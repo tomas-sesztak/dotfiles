@@ -151,4 +151,7 @@ for agent in tester builder; do
 			assert_contains "${body_file#"$MODULES/"} body: $p" "$p" "$body"
 		done
 	done
+	for instr in "$COPILOT_DIR/copilot-instructions.md" "$MODULES/claude/.claude/CLAUDE.md"; do
+		assert_contains "$(basename "$instr") delegates to $agent" "\`$agent\` agent" "$(cat "$instr")"
+	done
 done

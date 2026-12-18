@@ -3,7 +3,7 @@ Deploys `.copilot/` → `~/.copilot` (whole dir stowed).
 
 ## Files
 - `settings.json` — Copilot CLI settings (vim editor mode, footer fields).
-- `copilot-instructions.md` — Copilot CLI global instructions.
+- `copilot-instructions.md` — Copilot CLI global instructions; delegates tests/builds to the `tester`/`builder` agents.
 - `hooks/guard-destructive.{json,sh,rules}` — `preToolUse` hook on `bash` returning `permissionDecision: "ask"` for destructive commands.
 - `hooks/tmux-agent-state.{json,sh}` — Copilot counterpart of Claude's tmux agent-state hook.
 - `agents/tester.agent.md` — Haiku custom agent that runs tests and reports failures; no edit tool, shell gated by `tester-bash-guard.sh` via agent-scoped `preToolUse` hook.
@@ -25,4 +25,4 @@ Deploys `.copilot/` → `~/.copilot` (whole dir stowed).
 - `settings.json.lock` is Copilot runtime state; gitignored.
 
 ## Tests
-- `tests/guard.sh`, `tests/hooks.sh` (tmux hook; tester/builder guards: copilot I/O contract, parity with claude guards, agent frontmatter).
+- `tests/guard.sh`, `tests/hooks.sh` (tmux hook; tester/builder guards: copilot I/O contract, parity with claude guards, agent frontmatter, delegation rules in global instructions).

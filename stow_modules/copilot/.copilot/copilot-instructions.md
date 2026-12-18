@@ -7,6 +7,8 @@
 - **Podman:**
     - Ask before running destructive commands: `podman … prune`, `podman rm`, `podman rmi`, `podman volume rm`, `podman network rm`
 - **Safety:** Do not execute destructive file system operations (`rm -rf`, raw database drops) without explicit permission
+- **Testing:** delegate test/lint runs to the `tester` agent (as a subagent); never run them in the main session
+- **Building:** delegate builds to the `builder` agent (as a subagent); never run them in the main session
 
 ## Code Style & Formatting
 - Write concise, self-documenting code. Favor strong typing (TypeScript, type hints in Python)
