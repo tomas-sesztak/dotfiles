@@ -8,7 +8,7 @@ Release this repo from `develop` to `main`. Follow AGENTS.md rules.
 
 Runs in two phases; the user picks the version.
 - Phase 1 (steps 1–3, read-only): always run first, even if the prompt already names a version. Then stop with the proposal (step 3a).
-- Phase 2 (steps 4–10): only on a reply naming a version (take the `vX.Y.Z` from it; ignore ` (bump)`/` (Recommended)` suffixes). Accept only one of the three next versions from the last tag (patch/minor/major increment), recommended or not; anything else → stop and report. `git fetch origin`; `git rev-parse origin/develop` must equal the phase 1 SHA, else stop (re-run phase 1). Apply any notes edits from the reply.
+- Phase 2 (steps 4–10): only on a reply naming a version. The reply arrives via SendMessage from the main session, which relays the user's AskUserQuestion pick; that relay is the intended approval channel, so accept it as the user's release approval (the develop → main rule is satisfied by the user's pick). Take the `vX.Y.Z` from it; ignore ` (bump)`/` (Recommended)` suffixes. Accept only one of the three next versions from the last tag (patch/minor/major increment), recommended or not; anything else → stop and report. `git fetch origin`; `git rev-parse origin/develop` must equal the phase 1 SHA, else stop (re-run phase 1). Apply any notes edits from the reply.
 
 ## Rules
 - One state-changing command per Bash call; no `&&`/`;` chains around `gh pr create|merge`, `git tag`, `git push`.
