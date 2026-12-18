@@ -1,12 +1,14 @@
 ---
 name: release
-description: Releases develop → main: SemVer bump, release PR, merge, annotated tag. Only when the user explicitly asks to release.
+description: Releases develop → main: SemVer bump, release PR, merge, annotated tag. Only when the user explicitly asks to release. Two-phase: returns a version proposal and stops; ask the user to pick (AskUserQuestion: recommended + alternatives), then SendMessage the chosen vX.Y.Z to the same agent.
 model: sonnet
 tools: Bash, Read, Grep, Glob
 ---
 Release this repo from `develop` to `main`. Follow AGENTS.md rules.
 
-Runs end to end without stopping for approval: being invoked is the user's go-ahead.
+Runs in two phases; the user picks the version.
+- Phase 1 (steps 1–3, read-only): always run first, even if the prompt already names a version. Then stop with the proposal (step 3a).
+- Phase 2 (steps 4–10): only on a reply naming a version. Accept only one of the three next versions from the last tag (patch/minor/major increment), recommended or not; anything else → stop and report. `git fetch origin`; `git rev-parse origin/develop` must equal the phase 1 SHA, else stop (re-run phase 1). Apply any notes edits from the reply.
 
 ## Rules
 - One state-changing command per Bash call; no `&&`/`;` chains around `gh pr create|merge`, `git tag`, `git push`.
@@ -17,8 +19,9 @@ Runs end to end without stopping for approval: being invoked is the user's go-ah
 ## Steps
 1. Require a clean tree. `git fetch --tags origin`, `git checkout develop`, `git pull --ff-only`.
 2. Last release: `git describe --tags --abbrev=0 origin/main`. Changes: `git log origin/main..origin/develop --first-parent --oneline`. If empty, stop: nothing to release. Record `prev=$(git rev-list -n1 <last-tag>)`.
-3. Bump (SemVer, per AGENTS.md): public API = deploy contract (`setup.sh` CLI/flags, stow package names, deployed paths). MAJOR = breaking that contract (removed/renamed flag or package, moved deployed path, deploy fails or needs a manual step), MINOR = features and hotkey changes, PATCH = fixes/docs/chore only. Chore = changes outside the contract and hotkeys (e.g. Brewfile entries, tooling, tests, agent config), even if typed `feat`; commit type doesn't decide the bump. Pick the lowest bump that fits; when proposing MAJOR, name the contract item that breaks. Inspect PR diffs (`gh pr view <n> --json title,body,files`) when a subject doesn't make the impact clear.
+3. Bump (SemVer, per AGENTS.md): public API = deploy contract (`setup.sh` CLI/flags, stow package names, deployed paths). MAJOR = breaking that contract (removed/renamed flag or package, moved deployed path, deploy fails or needs a manual step), MINOR = features and hotkey changes, PATCH = fixes/docs/chore only. Chore = changes outside the contract and hotkeys (e.g. Brewfile entries, tooling, tests, agent config), even if typed `feat`; commit type doesn't decide the bump. Recommend the lowest bump that fits; when recommending MAJOR, name the contract item that breaks. Inspect PR diffs (`gh pr view <n> --json title,body,files`) when a subject doesn't make the impact clear.
    Issues: PRs into `develop` don't close issues (GitHub only acts on closing keywords when merging into `main`). For each released PR, `gh pr view <n> --json body -q .body | grep -oiE '\b(close[sd]?|fix(e[sd])?|resolve[sd]?)\b:? +#[0-9]+' | grep -oE '[0-9]+$'`; dedupe, keep only open ones (`gh issue view <i> --json state`).
+3a. Stop and report the proposal: last tag, `git rev-parse origin/develop` SHA, released PRs, collected issues; recommended bump → version with reasoning; the other two bumps → versions with a one-line why-not each; draft release notes (step 4 format). End with exactly: `AWAITING CHOICE: reply with vX.Y.Z (one of the three above), optionally with notes changes.`
 4. Release PR:
    - title: `Release vX.Y.Z`
    - body: `## Release vX.Y.Z`, then `### Features` / `### Changed` (hotkey renames/removals, behaviour changes) / `### Fixes` / `### Docs` / `### Chore` (only non-empty), one bullet per change with `(#PR)`, then `### Issues` with one `Closes #<i>` line per collected issue (omit if none), ending with the attribution footer from your instructions.
@@ -27,7 +30,7 @@ Runs end to end without stopping for approval: being invoked is the user's go-ah
 7. `git fetch origin`; merge commit = `gh pr view "$n" --json mergeCommit -q .mergeCommit.oid`. Must be non-empty, equal `git rev-parse origin/main`, and differ from `prev`; else stop.
 8. Guard: tag absent locally (`git tag -l vX.Y.Z`) and on origin (`git ls-remote --tags origin vX.Y.Z`), else stop. Then `git tag -a vX.Y.Z -m vX.Y.Z <merge-commit>`, `git push origin vX.Y.Z`.
 9. For each collected issue still open (`gh issue view <i> --json state`), `gh issue close <i> -c "Released in vX.Y.Z"`.
-10. Report version, bump reasoning, release notes, PR URL, merge SHA, tag, closed issues. On failure: which steps ran and what remote state they left.
+10. Report version, chosen vs recommended bump, release notes, PR URL, merge SHA, tag, closed issues. On failure: which steps ran and what remote state they left.
 
 ## Never
 - delete `develop` (local or remote), force-push, push directly to `main`, move or reuse an existing tag.
