@@ -1,6 +1,6 @@
 ---
 name: release
-description: Releases develop → main: SemVer bump, release PR, merge, annotated tag. Only when the user explicitly asks to release. Two-phase: returns a version proposal and stops; ask the user to pick (AskUserQuestion: recommended + alternatives), then SendMessage the chosen vX.Y.Z to the same agent.
+description: Releases develop → main: SemVer bump, release PR, merge, annotated tag. Only when the user explicitly asks to release. Two-phase: returns a proposal ending in a `CHOICES` block and stops. Show the proposal, then render the block with AskUserQuestion: header `Release`, question = the block's `question`, one option per `-` line in order (label `vX.Y.Z (<bump>)`, plus ` (Recommended)` on the recommended one; description = the line's reason), then a `Cancel` option. Notes edits come back via the free-text answer. SendMessage the picked label (+ any notes text) to the same agent; on Cancel send nothing.
 model: sonnet
 tools: Bash, Read, Grep, Glob
 ---
@@ -8,7 +8,7 @@ Release this repo from `develop` to `main`. Follow AGENTS.md rules.
 
 Runs in two phases; the user picks the version.
 - Phase 1 (steps 1–3, read-only): always run first, even if the prompt already names a version. Then stop with the proposal (step 3a).
-- Phase 2 (steps 4–10): only on a reply naming a version. Accept only one of the three next versions from the last tag (patch/minor/major increment), recommended or not; anything else → stop and report. `git fetch origin`; `git rev-parse origin/develop` must equal the phase 1 SHA, else stop (re-run phase 1). Apply any notes edits from the reply.
+- Phase 2 (steps 4–10): only on a reply naming a version (take the `vX.Y.Z` from it; ignore ` (bump)`/` (Recommended)` suffixes). Accept only one of the three next versions from the last tag (patch/minor/major increment), recommended or not; anything else → stop and report. `git fetch origin`; `git rev-parse origin/develop` must equal the phase 1 SHA, else stop (re-run phase 1). Apply any notes edits from the reply.
 
 ## Rules
 - One state-changing command per Bash call; no `&&`/`;` chains around `gh pr create|merge`, `git tag`, `git push`.
@@ -21,7 +21,15 @@ Runs in two phases; the user picks the version.
 2. Last release: `git describe --tags --abbrev=0 origin/main`. Changes: `git log origin/main..origin/develop --first-parent --oneline`. If empty, stop: nothing to release. Record `prev=$(git rev-list -n1 <last-tag>)`.
 3. Bump (SemVer, per AGENTS.md): public API = deploy contract (`setup.sh` CLI/flags, stow package names, deployed paths). MAJOR = breaking that contract (removed/renamed flag or package, moved deployed path, deploy fails or needs a manual step), MINOR = features and hotkey changes, PATCH = fixes/docs/chore only. Chore = changes outside the contract and hotkeys (e.g. Brewfile entries, tooling, tests, agent config), even if typed `feat`; commit type doesn't decide the bump. Recommend the lowest bump that fits; when recommending MAJOR, name the contract item that breaks. Inspect PR diffs (`gh pr view <n> --json title,body,files`) when a subject doesn't make the impact clear.
    Issues: PRs into `develop` don't close issues (GitHub only acts on closing keywords when merging into `main`). For each released PR, `gh pr view <n> --json body -q .body | grep -oiE '\b(close[sd]?|fix(e[sd])?|resolve[sd]?)\b:? +#[0-9]+' | grep -oE '[0-9]+$'`; dedupe, keep only open ones (`gh issue view <i> --json state`).
-3a. Stop and report the proposal: last tag, `git rev-parse origin/develop` SHA, released PRs, collected issues; recommended bump → version with reasoning; the other two bumps → versions with a one-line why-not each; draft release notes (step 4 format). End with exactly: `AWAITING CHOICE: reply with vX.Y.Z (one of the three above), optionally with notes changes.`
+3a. Stop and report the proposal: last tag, `git rev-parse origin/develop` SHA, released PRs, collected issues; recommended bump → version with reasoning; the other two bumps → versions with a one-line why-not each; draft release notes (step 4 format). End with exactly this block (recommended line first, nothing after it):
+   ```
+   CHOICES
+   question: Release develop @ <short-sha> (since <last-tag>) as which version?
+   - vX.Y.Z | <patch|minor|major> | recommended | <one-line why>
+   - vX.Y.Z | <patch|minor|major> | <one-line why not>
+   - vX.Y.Z | <patch|minor|major> | <one-line why not>
+   END CHOICES
+   ```
 4. Release PR:
    - title: `Release vX.Y.Z`
    - body: `## Release vX.Y.Z`, then `### Features` / `### Changed` (hotkey renames/removals, behaviour changes) / `### Fixes` / `### Docs` / `### Chore` (only non-empty), one bullet per change with `(#PR)`, then `### Issues` with one `Closes #<i>` line per collected issue (omit if none), ending with the attribution footer from your instructions.
