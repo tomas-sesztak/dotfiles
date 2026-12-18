@@ -21,6 +21,7 @@ Deploys `.copilot/` → `~/.copilot` (whole dir stowed).
 - tmux hook uses PascalCase events; agent name is read from `session-state/<id>/workspace.yaml`.
 - tester guard is a copy of `claude/.claude/hooks/tester-bash-guard.sh` so packages stay independent (`--no-claude`); keep allowlists in sync. Guard and agent frontmatter tested; agent runtime untested (no `copilot` binary locally).
 - builder guard is a copy of `claude/.claude/hooks/builder-bash-guard.sh` so packages stay independent (`--no-claude`); keep allowlists in sync. Guard and agent frontmatter tested; agent runtime untested (no `copilot` binary locally).
+- tester/builder agent bodies mirror claude's (except tool wording and async builds); tests check key allowlist phrases in both.
 - `settings.json.lock` is Copilot runtime state; gitignored.
 
 ## Tests

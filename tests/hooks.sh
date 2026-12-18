@@ -140,6 +140,17 @@ for agent in tester builder; do
 	assert_eq "copilot $agent agent: guard path" "hooks/$agent-bash-guard.sh" "$hook"
 	assert_true "copilot $agent agent: guard executable" test -x "$COPILOT_DIR/$hook"
 
+	# shellcheck disable=SC2016
+	case $agent in
+	tester) phrases=('`make -k test`') ;;
+	builder) phrases=('all/build/compile/dist/image/package[-*]' '`date`') ;;
+	esac
+	for body_file in "$file" "$MODULES/claude/.claude/agents/$agent.md"; do
+		body=$(awk 'n >= 2; /^---$/ { n++ }' "$body_file")
+		for p in "${phrases[@]}"; do
+			assert_contains "${body_file#"$MODULES/"} body: $p" "$p" "$body"
+		done
+	done
 	for instr in "$COPILOT_DIR/copilot-instructions.md" "$MODULES/claude/.claude/CLAUDE.md"; do
 		assert_contains "$(basename "$instr") delegates to $agent" "\`$agent\` agent" "$(cat "$instr")"
 	done
