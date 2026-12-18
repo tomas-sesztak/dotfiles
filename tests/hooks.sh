@@ -139,4 +139,8 @@ for agent in tester builder; do
 	hook=$(sed -n "s/^ *bash: '\"\\\$HOME\/\.copilot\/\(.*\)\"'\$/\1/p" <<<"$front")
 	assert_eq "copilot $agent agent: guard path" "hooks/$agent-bash-guard.sh" "$hook"
 	assert_true "copilot $agent agent: guard executable" test -x "$COPILOT_DIR/$hook"
+
+	for instr in "$COPILOT_DIR/copilot-instructions.md" "$MODULES/claude/.claude/CLAUDE.md"; do
+		assert_contains "$(basename "$instr") delegates to $agent" "\`$agent\` agent" "$(cat "$instr")"
+	done
 done
