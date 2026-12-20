@@ -21,5 +21,5 @@
 ## Current State
 - `setup.sh [deploy|undeploy] [--no-claude]`: auto-discovers each top-level dir under `stow_modules/` as a Stow package and runs `stow -R`/`stow -D` against `$HOME`; `--no-claude` skips `claude/`. Deploy first removes dangling links into the repo (depth 1 of `$HOME` and package-mirrored dirs). Stow ignores `AGENTS.md` so per-package docs aren't deployed.
 - File maps and decisions live in per-area `AGENTS.md` files; read the relevant one before changing that area and keep it current:
-	- `stow_modules/<pkg>/AGENTS.md`: `bash`, `claude`, `copilot`, `homebrew`, `nvim`, `tmux`, `vim`, `zsh`
+	- `stow_modules/<pkg>/AGENTS.md`: `bash`, `claude`, `copilot`, `git`, `homebrew`, `nvim`, `tmux`, `vim`, `zsh`
 	- `tests/AGENTS.md`

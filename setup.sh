@@ -96,8 +96,23 @@ prune_dangling_links() {
 	done
 }
 
+# Claude Code creates this file itself; a leftover copy would make stow abort the whole deploy
+drop_redundant_git_ignore() {
+	local target="$HOME/.config/git/ignore"
+	local source="$MODULES_DIR/git/.config/git/ignore"
+	local status=0
+
+	# -ef: with a folded ~/.config/git the target is the repo file itself
+	[[ -f "$target" && ! -L "$target" && ! "$target" -ef "$source" ]] || return 0
+	grep -qvxFf "$source" "$target" || status=$?
+	[[ "$status" -eq 1 ]] || return 0
+	rm "$target"
+	echo "removed ~/.config/git/ignore: all its lines are in the git package"
+}
+
 if [[ "$action" == "deploy" ]]; then
 	prune_dangling_links
+	drop_redundant_git_ignore
 fi
 
 # per-package agent docs stay in the repo

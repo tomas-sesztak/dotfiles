@@ -25,6 +25,7 @@ assert_deployed() {
 	assert_true ".claude" links_to "$HOME/.claude" "$MODULES/claude/.claude"
 	assert_true ".Brewfile_dotfiles" links_to "$HOME/.Brewfile_dotfiles" "$MODULES/homebrew/.Brewfile_dotfiles"
 	assert_true ".config/nvim" links_to "$HOME/.config/nvim" "$MODULES/nvim/.config/nvim"
+	assert_true ".config/git/ignore" test "$HOME/.config/git/ignore" -ef "$MODULES/git/.config/git/ignore"
 	# stow folds these at ~/.config/zsh, so the link sits one level up
 	assert_true ".config/zsh/functions" test "$HOME/.config/zsh/functions" -ef "$MODULES/zsh/.config/zsh/functions"
 	assert_true ".config/zsh/completions" test "$HOME/.config/zsh/completions" -ef "$MODULES/zsh/.config/zsh/completions"
@@ -50,7 +51,7 @@ assert_eq "redeploy keeps one .zshrc line" 1 "$(source_lines "$HOME/.zshrc" "$ZS
 assert_eq "redeploy keeps one .tmux.conf line" 1 "$(source_lines "$HOME/.tmux.conf" "$TMUX_INIT")"
 
 assert_status "undeploy" 0 "$SETUP" undeploy
-for path in .vimrc .vim .bashrc .tmux .copilot .claude .Brewfile_dotfiles .config/nvim .config/zsh/functions; do
+for path in .vimrc .vim .bashrc .tmux .copilot .claude .Brewfile_dotfiles .config/nvim .config/git/ignore .config/zsh/functions; do
 	assert_true "undeploy removes $path" absent "$HOME/$path"
 done
 
@@ -104,6 +105,21 @@ fresh_home
 printf 'mine\n' >"$HOME/.vimrc"
 assert_status "conflict fails" 1 "$SETUP" deploy
 assert_eq "conflict keeps the real file" mine "$(cat "$HOME/.vimrc")"
+
+fresh_home
+mkdir -p "$HOME/.config/git"
+head -n 1 "$MODULES/git/.config/git/ignore" >"$HOME/.config/git/ignore"
+assert_status "redundant git ignore deploys" 0 "$SETUP" deploy
+assert_true "redundant git ignore replaced" links_to "$HOME/.config/git/ignore" "$MODULES/git/.config/git/ignore"
+
+fresh_home
+mkdir -p "$HOME/.config/git"
+{
+	cat "$MODULES/git/.config/git/ignore"
+	echo mine
+} >"$HOME/.config/git/ignore"
+assert_status "custom git ignore conflicts" 1 "$SETUP" deploy
+assert_contains "custom git ignore kept" mine "$(cat "$HOME/.config/git/ignore")"
 
 fresh_home
 assert_status "no arguments" 1 "$SETUP"
