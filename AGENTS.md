@@ -13,13 +13,12 @@
 - always run `make test` before a commit
 - don't read color themes unless instructed to
 - git: branch from fresh `develop` (not main); open PRs with `gh pr create --base develop`
-- `develop` → `main` promotion is done by the user only
+- `develop` → `main` promotion only by the user, or by the `release` agent after the user picks the version
 - `develop` is permanent: never delete it (local or remote), incl. after a develop → main merge (`gh pr merge` without `--delete-branch`)
-- every merge to `main` is a release: annotated tag `vMAJOR.MINOR.PATCH` (SemVer) on the merge commit; public API = deploy contract (`setup.sh` CLI/flags, stow package names, deployed paths in `$HOME`); MAJOR = breaking that contract (removed/renamed flag or package, moved deployed path, deploy fails or needs a manual step), MINOR = features and hotkey changes (add/rename/remove, noted under `### Changed`), PATCH = fixes/docs/chore
+- release shape: promotion, `develop` → `main`; every merge to `main` is a release: annotated tag `vMAJOR.MINOR.PATCH` (SemVer) on the merge commit; public API = deploy contract (`setup.sh` CLI/flags, stow package names, deployed paths in `$HOME`); MAJOR = breaking that contract (removed/renamed flag or package, moved deployed path, deploy fails or needs a manual step), MINOR = features and hotkey changes (add/rename/remove, noted under `### Changed`), PATCH = fixes/docs/chore; chore = changes outside the contract and hotkeys (Brewfile entries, tooling, tests, agent config), even if typed `feat`
 
 ## Current State
 - `setup.sh [deploy|undeploy] [--no-claude]`: auto-discovers each top-level dir under `stow_modules/` as a Stow package and runs `stow -R`/`stow -D` against `$HOME`; `--no-claude` skips `claude/`. Deploy first removes dangling links into the repo (depth 1 of `$HOME` and package-mirrored dirs). Stow ignores `AGENTS.md` so per-package docs aren't deployed.
 - File maps and decisions live in per-area `AGENTS.md` files; read the relevant one before changing that area and keep it current:
 	- `stow_modules/<pkg>/AGENTS.md`: `bash`, `claude`, `copilot`, `homebrew`, `nvim`, `tmux`, `vim`, `zsh`
 	- `tests/AGENTS.md`
-- `.claude/agents/release.md`: repo-local Sonnet agent for develop → main releases; proposes version and notes, ending in a `CHOICES` block the main session shows via AskUserQuestion; on the pick it merges, tags and closes released issues.
