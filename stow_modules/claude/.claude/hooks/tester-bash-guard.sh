@@ -3,7 +3,7 @@
 cmd=$(jq -r '.tool_input.command // empty' 2>/dev/null)
 
 deny() {
-	echo "tester-bash-guard: $1; only test/lint runners are allowed (make [-k] [-C dir] [test|check|lint|unit|integration|smoke|all-tests[-*]], bash tests/*.sh, npm/pnpm/yarn test|run lint, pytest, cargo test|clippy|check, go test|vet)" >&2
+	echo "tester-bash-guard: $1; only test/lint runners are allowed (make [-k] [-C dir] [test|check|lint|unit|integration|smoke|all-tests|syntax|shellcheck|hadolint[-*]], bash [dir/]tests/*.sh, sh|bash|zsh -n <one file>, shellcheck, hadolint, npm/pnpm/yarn test|run lint, pytest, cargo test|clippy|check, go test|vet)" >&2
 	exit 2
 }
 
@@ -14,10 +14,14 @@ esac
 
 arg='[A-Za-z0-9_./:=@,+-]+'
 safe='[A-Za-z0-9_./:@,+-]+'
-target='(test|check|lint|unit|integration|smoke|all-tests)(-[A-Za-z0-9_-]+)?'
+target='(test|check|lint|unit|integration|smoke|all-tests|syntax|shellcheck|hadolint)(-[A-Za-z0-9_-]+)?'
+# no leading - or +: `bash -n +n x.sh` would execute x.sh
+path='[A-Za-z0-9_./][A-Za-z0-9_./:=@,+-]*'
 printf '%s\n' "$cmd" | grep -Eqx \
 	-e "make( (-k|-j[0-9]*|-C $safe|$target))*" \
-	-e "bash tests/[A-Za-z0-9_-]+\.sh" \
+	-e "bash ($path/)?tests/[A-Za-z0-9_-]+\.sh" \
+	-e "(sh|bash|zsh) -n $path" \
+	-e "(shellcheck|hadolint)( $arg)+" \
 	-e "(npm|pnpm|yarn) (test|run (test|lint)[A-Za-z0-9:_-]*)( $arg)*" \
 	-e "(python3 -m )?pytest( $arg)*" \
 	-e "cargo (test|clippy|check)( $arg)*" \

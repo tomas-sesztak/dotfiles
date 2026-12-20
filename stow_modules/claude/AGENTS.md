@@ -6,7 +6,7 @@ Deploys `.claude/` → `~/.claude`; `~/.claude` stays a real dir (runtime state)
 - `settings.json` — Claude Code settings; wires hooks and the status line.
 - `statusline-command.sh` — two-line status line (model/repo/branch, rate-limit bars).
 - `hooks/tmux-agent-state.sh` — maps Claude hook events to tmux agent states via `~/.tmux/scripts/agent-report`; no-op outside tmux.
-- `hooks/tester-bash-guard.sh` — PreToolUse guard wired in `agents/tester.md` frontmatter; Bash allowlist of test/lint runners (make targets limited to test/check/lint/unit/integration/smoke/all-tests[-*]; write/delete/upload flags denied), exit 2 otherwise.
+- `hooks/tester-bash-guard.sh` — PreToolUse guard wired in `agents/tester.md` frontmatter; Bash allowlist of test/lint runners and linters (make targets limited to test/check/lint/unit/integration/smoke/all-tests/syntax/shellcheck/hadolint[-*]; `sh|bash|zsh -n` takes one file, since `+n` would execute it; write/delete/upload flags denied), exit 2 otherwise.
 - `hooks/builder-bash-guard.sh` — PreToolUse guard wired in `agents/builder.md`; Bash allowlist of build commands (make targets limited to all/build/compile/dist/image/package[-*]) + `podman images|inspect` + plain `echo` + `date [-u] [-I*|+FORMAT]` (no podman run/push/rm/mounts), exit 2 otherwise.
 - `agents/tester.md` — Haiku subagent that runs tests and reports failures; no edit tools, Bash gated by `tester-bash-guard.sh`.
 - `agents/builder.md` — Haiku subagent that runs builds in the background and reports raw errors; no edit tools, Bash gated by `builder-bash-guard.sh`.
