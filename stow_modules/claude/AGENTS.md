@@ -10,6 +10,7 @@ Deploys `.claude/` → `~/.claude`; `~/.claude` stays a real dir (runtime state)
 - `hooks/builder-bash-guard.sh` — PreToolUse guard wired in `agents/builder.md`; Bash allowlist of build commands (make targets limited to all/build/compile/dist/image/package[-*]) + `podman images|inspect` + plain `echo` + `date [-u] [-I*|+FORMAT]` (no podman run/push/rm/mounts), exit 2 otherwise.
 - `agents/tester.md` — Haiku subagent that runs tests and reports failures; no edit tools, Bash gated by `tester-bash-guard.sh`.
 - `agents/builder.md` — Haiku subagent that runs builds in the background and reports raw errors; no edit tools, Bash gated by `builder-bash-guard.sh`.
+- `agents/release.md` — Sonnet subagent that releases any repo (promotion or trunk); proposes versions in a `CHOICES` block the main session shows via AskUserQuestion, then merges and tags on the pick.
 
 ## Decisions
 - `~/.claude` holds real runtime/secret state; root `.gitignore` ignores `stow_modules/claude/.claude/**` and `!`-negates tracked files (nested files need their dir negated too).
@@ -18,7 +19,10 @@ Deploys `.claude/` → `~/.claude`; `~/.claude` stays a real dir (runtime state)
 - tester's no-edit rule is enforced by an agent-scoped hook, not `permissions`, so it doesn't affect the main session.
 - `builder-bash-guard.sh` allowlist is mirrored in `copilot/.copilot/hooks/builder-bash-guard.sh`; keep in sync.
 - builder has no Monitor tool: it runs shell commands outside the Bash guard; `run_in_background` completion notifications suffice.
+- release agent holds only the procedure; shape, branches and bump rules come from each repo's `AGENTS.md`, and it stops if they are missing. It reads `origin/*` refs only, since checkouts may be live.
+- release notes list issues without closing keywords, so merging the release PR can't close one the user wants open; leftovers are closed after tagging.
+- release agent has no Copilot port: its approval flow needs AskUserQuestion/SendMessage.
 - `setup.sh --no-claude` exists so testing other packages doesn't unlink `~/.claude` mid-session.
 
 ## Tests
-- `tests/hooks.sh` (tmux state hook, tester and builder Bash guards), `tests/setup-script.sh` (stow link).
+- `tests/hooks.sh` (tmux state hook, tester and builder Bash guards, release agent stays repo-agnostic), `tests/setup-script.sh` (stow link).

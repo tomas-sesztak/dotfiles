@@ -155,3 +155,11 @@ for agent in tester builder; do
 		assert_contains "$(basename "$instr") delegates to $agent" "\`$agent\` agent" "$(cat "$instr")"
 	done
 done
+
+release_agent=$(cat "$MODULES/claude/.claude/agents/release.md")
+assert_contains "release agent: name" "name: release" "$release_agent"
+assert_contains "release agent: CHOICES block" "END CHOICES" "$release_agent"
+for word in setup.sh stow develop; do
+	assert_not_contains "release agent: repo-agnostic, no $word" "$word" "$release_agent"
+done
+assert_not_contains "release agent: no closing keyword in notes" "Closes #" "$release_agent"
