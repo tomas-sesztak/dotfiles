@@ -15,6 +15,7 @@
 - git: branch from fresh `develop` (not main); open PRs with `gh pr create --base develop`
 - `develop` → `main` promotion only by the user, or by the `release` agent after the user picks the version
 - `develop` is permanent: never delete it (local or remote), incl. after a develop → main merge (`gh pr merge` without `--delete-branch`)
+- after a PR into `develop` is merged (`gh pr view <pr> --json state` is `MERGED`), close the issues its body links with closing keywords: `gh issue close <n> -c "Merged into develop in #<pr>"`; GitHub does this only for `main`
 - release shape: promotion, `develop` → `main`; every merge to `main` is a release: annotated tag `vMAJOR.MINOR.PATCH` (SemVer) on the merge commit; public API = deploy contract (`setup.sh` CLI/flags, stow package names, deployed paths in `$HOME`); MAJOR = breaking that contract (removed/renamed flag or package, moved deployed path, deploy fails or needs a manual step), MINOR = features and hotkey changes (add/rename/remove, noted under `### Changed`), PATCH = fixes/docs/chore; chore = changes outside the contract and hotkeys (Brewfile entries, tooling, tests, agent config), even if typed `feat`
 
 ## Current State

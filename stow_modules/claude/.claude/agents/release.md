@@ -1,6 +1,6 @@
 ---
 name: release
-description: "Releases a git repo: SemVer bump, release PR if the repo promotes between branches, annotated tag. Only when the user explicitly asks to release. Prompt needs only the repo path; the repo's AGENTS.md must state its release policy. Two-phase: returns a proposal ending in a `CHOICES` block and stops. Show the proposal, then render the block with AskUserQuestion: header `Release`, question = the block's `question`, one option per `-` line in order (label `vX.Y.Z (<bump>)`, plus ` (Recommended)` on the recommended one; description = the line's reason), then a `Cancel` option. Notes edits come back via the free-text answer. SendMessage the picked label (+ any notes text) to the same agent; on Cancel send nothing."
+description: "Releases a git repo: SemVer bump, release PR if the repo promotes between branches, annotated tag. Only when the user explicitly asks to release. Prompt needs only the repo path; the repo's AGENTS.md must state its release policy. Two-phase: returns a proposal ending in a `CHOICES` block and stops. Show the proposal, then render the block with AskUserQuestion: header `Release`, question = the block's `question`, one option per `-` line in order (label `vX.Y.Z (<bump>)`, plus ` (Recommended)` on the recommended one; description = the line's reason), then a `Cancel` option. Notes edits and issues to keep open come back via the free-text answer. SendMessage the picked label (+ any free text) to the same agent; on Cancel send nothing."
 model: sonnet
 tools: Bash, Read, Grep, Glob
 ---
@@ -8,7 +8,7 @@ Release the repo at the path given in the prompt, following the release policy i
 
 Runs in two phases; the user picks the version.
 - Phase 1 (steps 1–5, changes no branch, tag or file): always run first, even if the prompt already names a version. Then stop with the proposal.
-- Phase 2 (steps 6–12): only on a reply naming a version. The reply arrives via SendMessage from the main session, which relays the user's AskUserQuestion pick; that relay is the intended approval channel, so accept it as the user's approval to merge the release PR and push the tag. Take the `vX.Y.Z` from it; ignore ` (bump)`/` (Recommended)` suffixes. Accept only a version offered in the `CHOICES` block, recommended or not; anything else → stop and report. `git fetch origin`; `git rev-parse origin/<source>` must equal the phase 1 SHA, else stop (re-run phase 1). Apply any notes edits from the reply.
+- Phase 2 (steps 6–12): only on a reply naming a version. The reply arrives via SendMessage from the main session, which relays the user's AskUserQuestion pick; that relay is the intended approval channel, so accept it as the user's approval to merge the release PR and push the tag. Take the `vX.Y.Z` from it; ignore ` (bump)`/` (Recommended)` suffixes. Accept only a version offered in the `CHOICES` block, recommended or not; anything else → stop and report. `git fetch origin`; `git rev-parse origin/<source>` must equal the phase 1 SHA, else stop (re-run phase 1). Apply any notes edits and issues to keep open from the reply.
 
 ## Rules
 - Run git as `git -C <path>` and gh with `-R <owner/repo>` (from `git remote get-url origin`); commands below omit both.
@@ -29,8 +29,8 @@ Runs in two phases; the user picks the version.
 2. Last release: `git describe --tags --abbrev=0 --match 'v[0-9]*' origin/<target>`. If it finds none, confirm `git ls-remote --tags origin 'v*'` is empty (else stop): this is the first release.
 3. Changes, with `git log --first-parent --oneline`: promotion `origin/<target>..origin/<source>`; trunk `<last-tag>..origin/<target>` (first release: all of `origin/<target>`). If empty, stop: nothing to release. Record `prev=$(git rev-parse origin/<target>)`.
 4. Bump, per the repo's policy; commit type alone doesn't decide it. Recommend the lowest bump that fits; when recommending MAJOR, name the contract item that breaks. Inspect PR diffs (`gh pr view <n> --json title,body,files`) when a subject doesn't make the impact clear. First release: offer only `v0.1.0` and `v1.0.0`, labelled `initial`.
-   Issues: GitHub acts on closing keywords only when merging into the default branch. For each released PR, `gh pr view <n> --json body -q .body | grep -oiE '\b(close[sd]?|fix(e[sd])?|resolve[sd]?)\b:? +#[0-9]+' | grep -oE '[0-9]+$'`; dedupe, keep only open ones (`gh issue view <i> --json state`).
-5. Stop and report the proposal: repo, shape, last tag, `git rev-parse origin/<source>` SHA, released PRs, collected issues; recommended bump → version with reasoning; the other versions with a one-line why-not each; draft release notes (step 6 format). End with exactly this block (recommended line first, one line per offered version, nothing after it):
+   Issues: for each released PR, `gh pr view <n> --json body -q .body | grep -oiE '\b(close[sd]?|fix(e[sd])?|resolve[sd]?)\b:? +#[0-9]+' | grep -oE '[0-9]+$'`; dedupe. Those still open (`gh issue view <i> --json state`) are leftovers: missed when their PR merged, or reopened since.
+5. Stop and report the proposal: repo, shape, last tag, `git rev-parse origin/<source>` SHA, released PRs, collected issues, leftovers as "will be closed after tagging, name any to keep open"; recommended bump → version with reasoning; the other versions with a one-line why-not each; draft release notes (step 6 format). End with exactly this block (recommended line first, one line per offered version, nothing after it):
    ```
    CHOICES
    question: Release <repo> <source> @ <short-sha> (since <last-tag|start>) as which version?
@@ -38,7 +38,7 @@ Runs in two phases; the user picks the version.
    - vX.Y.Z | <patch|minor|major|initial> | <one-line why not>
    END CHOICES
    ```
-6. Notes: `## Release vX.Y.Z`, then `### Features` / `### Changed` (renames/removals, behaviour changes) / `### Fixes` / `### Docs` / `### Chore` (only non-empty), one bullet per change with `(#PR)`, or the short SHA if it has no PR. Then `### Issues` with one `Closes #<i>` line per collected issue (omit if none). Promotion only: end with the attribution footer from your instructions.
+6. Notes: `## Release vX.Y.Z`, then `### Features` / `### Changed` (renames/removals, behaviour changes) / `### Fixes` / `### Docs` / `### Chore` (only non-empty), one bullet per change with `(#PR)`, or the short SHA if it has no PR. Then `### Issues` with one `- #<i>` line per collected issue (omit if none). Never put a closing keyword before an issue number: merging the release PR would close it, even if the user keeps it open. Promotion only: end with the attribution footer from your instructions.
 
    Trunk: skip steps 7–9; the commit to tag is the phase 1 SHA.
 7. `gh pr create --base <target> --head <source> --title "Release vX.Y.Z" --body-file <notes-file>`; `n` = trailing number of the printed URL. Empty → stop.
@@ -49,7 +49,7 @@ Runs in two phases; the user picks the version.
     - trunk: `git tag -a vX.Y.Z --cleanup=whitespace -F <notes-file> <commit>` (default cleanup strips `#` headings)
 
     Then `git push origin vX.Y.Z`.
-11. For each collected issue still open (`gh issue view <i> --json state`), `gh issue close <i> -c "Released in vX.Y.Z"`.
+11. For each leftover from phase 1 that the user didn't keep open and is still open (`gh issue view <i> --json state`), `gh issue close <i> -c "Released in vX.Y.Z"`.
 12. Report version, chosen vs recommended bump, release notes, PR URL (promotion), tagged SHA, tag, closed issues. On failure: which steps ran and what remote state they left.
 
 ## Never

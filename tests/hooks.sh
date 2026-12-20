@@ -162,3 +162,4 @@ assert_contains "release agent: CHOICES block" "END CHOICES" "$release_agent"
 for word in setup.sh stow develop; do
 	assert_not_contains "release agent: repo-agnostic, no $word" "$word" "$release_agent"
 done
+assert_not_contains "release agent: no closing keyword in notes" "Closes #" "$release_agent"
