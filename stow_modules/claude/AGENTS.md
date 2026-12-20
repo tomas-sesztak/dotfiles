@@ -20,6 +20,7 @@ Deploys `.claude/` → `~/.claude`; `~/.claude` stays a real dir (runtime state)
 - `builder-bash-guard.sh` allowlist is mirrored in `copilot/.copilot/hooks/builder-bash-guard.sh`; keep in sync.
 - builder has no Monitor tool: it runs shell commands outside the Bash guard; `run_in_background` completion notifications suffice.
 - release agent holds only the procedure; shape, branches and bump rules come from each repo's `AGENTS.md`, and it stops if they are missing. It reads `origin/*` refs only, since checkouts may be live.
+- release notes list issues without closing keywords, so merging the release PR can't close one the user wants open; leftovers are closed after tagging.
 - release agent has no Copilot port: its approval flow needs AskUserQuestion/SendMessage.
 - `setup.sh --no-claude` exists so testing other packages doesn't unlink `~/.claude` mid-session.
 
