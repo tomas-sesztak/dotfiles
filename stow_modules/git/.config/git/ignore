@@ -1,0 +1,14 @@
+**/.claude/settings.local.json
+**/.claude/worktrees/
+
+# macOS
+.DS_Store
+._*
+
+# Vim
+*.sw[a-p]
+.netrwhist
+
+# Python, Ansible
+__pycache__/
+.ansible/

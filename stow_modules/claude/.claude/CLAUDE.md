@@ -3,8 +3,8 @@
 ## Tooling & Workflows
 - **Git:**
     - Never commit directly to `main` or `master`
-    - Always pull fresh main and create new branch before you start working
-    - Delete feature branch after merging
+    - Before changing anything, fetch and create a new worktree in `<repo>/.claude/worktrees/<slug>` on a new branch from `origin/<base branch>`; never work in the main checkout
+    - Delete worktree and feature branch after merging
 - **Podman:**
     - Ask before running commands containing prune rm or delete
 - **Safety:** Do not execute destructive file system operations (`rm -rf`, raw database drops) without explicit permission

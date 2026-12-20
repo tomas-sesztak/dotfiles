@@ -98,13 +98,16 @@ check_guard() {
 
 TESTER_ALLOW=('make' 'make -k' 'make -k test' 'make -k -C /x lint' 'bash tests/hooks.sh' 'npm test' 'pnpm run lint:fix' 'pytest -q' 'cargo test' 'go test ./...'
 	'make unit integration' 'make test-fast' 'cargo test -p mycrate' 'pytest --cov=x'
-	'make smoke' 'make -C /x all-tests' 'make smoke-fast')
+	'make smoke' 'make -C /x all-tests' 'make smoke-fast' 'make syntax'
+	'shellcheck /x/trust.sh' 'shellcheck -x a.sh b.sh' 'hadolint x/Containerfile'
+	'bash -n /x/a.sh' 'zsh -n /x/a.zsh' 'bash /x/tests/hooks.sh')
 # shellcheck disable=SC2016
 TESTER_DENY=('' 'make SHELL=sh' 'make; rm x' 'make && touch x' 'echo a > f' 'sed -i s/a/b/ f' 'git commit'
 	"make \$(touch $SANDBOX/x)" 'make `id`' 'go test -exec=touch' 'cargo test --config=x' 'cd /x'
 	'make deploy' 'make smoke IMAGE=x' 'make -C /x install' 'make clean test' 'cargo clippy --fix' 'go vet -vettool=/x' 'go test -c'
 	'go test -coverprofile=/x' 'cargo test --target-dir=/x' 'pytest --basetemp=/x' 'pytest --pastebin=all'
-	'pytest --junitxml=/x' 'pytest -p evil' 'pytest -c /x' 'npm test --script-shell=/x')
+	'pytest --junitxml=/x' 'pytest -p evil' 'pytest -c /x' 'npm test --script-shell=/x'
+	'bash x.sh' 'bash /x/a.sh' 'zsh x.zsh' 'bash -n +n x.sh' 'bash -n a.sh b.sh' 'bash -n -c x' 'bash -x/tests/a.sh' 'shellcheck x; rm x')
 BUILDER_ALLOW=('make -C x build' 'cargo build --release' 'go build -o bin/x ./...' 'npm run build:prod' 'npx tsc --noEmit'
 	'mvn -q package' './gradlew build' 'podman build -t foo:1 -f Containerfile .' 'podman images' 'podman inspect foo:1' 'echo waiting'
 	'date' 'date -u +%s' 'date +%FT%T' 'date -Iseconds' 'make' 'make build-image')
@@ -142,7 +145,7 @@ for agent in tester builder; do
 
 	# shellcheck disable=SC2016
 	case $agent in
-	tester) phrases=('`make -k test`') ;;
+	tester) phrases=('`make -k test`' '`shellcheck <files>`' '`sh|bash|zsh -n <file>`' 'NOT RUN') ;;
 	builder) phrases=('all/build/compile/dist/image/package[-*]' '`date`') ;;
 	esac
 	for body_file in "$file" "$MODULES/claude/.claude/agents/$agent.md"; do

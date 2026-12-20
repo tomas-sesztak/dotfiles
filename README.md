@@ -20,6 +20,7 @@ Requires GNU Stow.
 | `bash/` | `~/.bashrc` | Single file; `.bash_profile`, `.bash_logout` and `.bash_history` left unmanaged. |
 | `claude/` | `~/.claude` | Config, hooks and agents tracked; runtime/secret state excluded via `.gitignore` allowlist. |
 | `copilot/` | `~/.copilot` | Whole directory tracked; `copilot-instructions.md` is maintained separately from Claude's `CLAUDE.md`. |
+| `git/` | `~/.config/git/ignore` | Global gitignore; `~/.gitconfig` stays unmanaged. `setup.sh deploy` replaces an existing file only if the package already has all its lines. |
 | `homebrew/` | `~/.Brewfile_dotfiles` | Single file; `brew_update` merges it with an optional user-owned `~/.Brewfile` (unique entries) and syncs Homebrew to the result. |
 | `nvim/` | `~/.config/nvim` | Whole directory tracked. |
 | `tmux/` | `~/.tmux` | Whole directory tracked; `~/.tmux.conf` stays user-owned — `setup.sh deploy` appends a `source-file …/.tmux/tmux.conf` line to it. The status bar shows the checkout's version (`git describe --tags`) and `⬇ dotfiles vX.Y.Z` (the version on `origin/main`) when it has unpulled commits (fetched in the background at most hourly); run `dotfiles-update` to update, redeploy and see what's new. |

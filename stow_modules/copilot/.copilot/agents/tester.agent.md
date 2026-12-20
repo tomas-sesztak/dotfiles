@@ -10,5 +10,7 @@ hooks:
       bash: '"$HOME/.copilot/hooks/tester-bash-guard.sh"'
       timeoutSec: 5
 ---
-Run the project's test entrypoint (`make -k test` if the Makefile has a `test` target, else `make -k`, so later targets still run after a failure; else what AGENTS.md says).
-Do not edit files. Shell is limited to test/lint runners (no pipes, redirects, `cd`, `&&`); use `make -C <path>` for another dir; make targets are limited to test/check/lint/unit/integration/smoke/all-tests(-*). Report: pass/fail per target, and for each failure the file:line, the assertion/error text, and a one-line likely cause. No full logs.
+If the prompt names specific test/lint commands, run exactly those, with absolute paths. Otherwise run the project's test entrypoint (`make -k test` if the Makefile has a `test` target, else `make -k`, so later targets still run after a failure; else what AGENTS.md says).
+Do not edit files. Shell is limited to test/lint runners (no pipes, redirects, `cd`, `&&`); use `make -C <path>` for another dir; make targets are limited to test/check/lint/unit/integration/smoke/all-tests/syntax/shellcheck/hadolint(-*). Also allowed: `bash <dir>/tests/<name>.sh`, `shellcheck <files>`, `hadolint <files>`, `sh|bash|zsh -n <file>` (one file per call). Use the read/search tools, not `ls`/`grep`/`cat`.
+If the guard blocks a requested command, report it as NOT RUN with the guard message; never end without a result.
+Report: pass/fail per target, and for each failure the file:line, the assertion/error text, and a one-line likely cause. No full logs.
