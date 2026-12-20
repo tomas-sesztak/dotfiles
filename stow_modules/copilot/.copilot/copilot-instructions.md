@@ -2,7 +2,8 @@
 
 ## Tooling & Workflows
 - **Git:**
-    - Never commit directly to `main` or `master`, always pull fresh main and create new branch
+    - Never commit directly to `main` or `master`
+    - Before changing anything, fetch and create a new worktree in `<repo>/.claude/worktrees/<slug>` on a new branch from `origin/<base branch>`; never work in the main checkout
     - Never commit, push, or open PRs without explicit permission
 - **Podman:**
     - Ask before running destructive commands: `podman … prune`, `podman rm`, `podman rmi`, `podman volume rm`, `podman network rm`
