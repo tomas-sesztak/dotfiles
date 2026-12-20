@@ -10,7 +10,7 @@ Deploys `.tmux/` → `~/.tmux` (whole dir stowed, fully tracked, no runtime stat
 - `scripts/agent-picker [client]` — `<prefix>+a` fzf agent picker.
 - `scripts/window-switcher [dir]` — `<prefix>+w` fzf window switcher; creates a window on no match.
 - `scripts/dotfiles-update-check` — `status-right` segment: red `⬇ dotfiles <ver>` block (`git describe --tags origin/main`, commit count if untagged) when local `main` is behind.
-- `scripts/dotfiles-version` — `status-right` segment between update alert and clock: `git describe --tags` of the checkout, clock style.
+- `scripts/dotfiles-version` — `status-right` segment between update alert and clock: `git describe --tags` of the checkout, clock style; on `develop` (tags unreachable) the newest release whose promoted commit (`<tag>^2`) is in `HEAD`, same `-N-g<sha>` suffix.
 
 ## Decisions
 - `~/.tmux.conf` is user-owned, not tracked; `setup.sh deploy` appends a `source-file <repo>/…/.tmux/tmux.conf` line if missing and replaces a stale stowed `~/.tmux.conf` symlink.

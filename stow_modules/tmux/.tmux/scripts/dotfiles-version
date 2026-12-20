@@ -2,5 +2,19 @@
 # tmux #() segment: nearest tag of the dotfiles checkout
 repo="${DOTFILES_REPO:-$(git -C "$(dirname -- "$(readlink -f -- "$0")")" rev-parse --show-toplevel 2>/dev/null)}"
 [[ -n "$repo" ]] || exit 0
-ver=$(git -C "$repo" describe --tags 2>/dev/null) || exit 0
+
+# tags sit on main's merge commits, unreachable from develop: use the newest release whose promoted commit is in HEAD
+promoted_version() {
+	local tag count
+	while read -r tag; do
+		git -C "$repo" merge-base --is-ancestor "$tag^2" HEAD 2>/dev/null || continue
+		count=$(git -C "$repo" rev-list --count "$tag^2..HEAD")
+		((count == 0)) || tag+="-$count-g$(git -C "$repo" rev-parse --short HEAD)"
+		printf '%s' "$tag"
+		return 0
+	done < <(git -C "$repo" tag --sort=-v:refname 2>/dev/null)
+	return 1
+}
+
+ver=$(git -C "$repo" describe --tags 2>/dev/null) || ver=$(promoted_version) || exit 0
 printf '%s ' "$ver"
