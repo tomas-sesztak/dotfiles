@@ -3,7 +3,7 @@
 ## Tooling & Workflows
 - **Git:**
     - Never commit directly to `main` or `master`
-    - Before changing anything, fetch and create a new worktree in `<repo>/.claude/worktrees/<slug>` on a new branch from `origin/<base branch>`; never work in the main checkout
+    - Before changing anything, fetch and create a new worktree in `<repo>/.vibe/worktrees/<slug>` on a new branch from `origin/<base branch>`; never work in the main checkout
     - Delete worktree and feature branch after merging
 - **Podman:**
     - Ask before running commands containing prune rm or delete
@@ -20,7 +20,7 @@
 - **Errors:** When iterating over a fix, ask user for directions after 3 tries, do not loop endlessly
 - **Refactoring:** Keep diffs small and targeted. Do not rewrite surrounding unchanged code unnecessarily
 
-## Project level CLAUDE.md
+## Project level AGENTS.md
 - **Rules:** always respect rules stated in project-level CLAUDE.md/AGENTS.md
 
 ## Decision-Making Protocol
