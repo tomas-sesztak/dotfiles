@@ -42,3 +42,8 @@ Do NOT ask for:
 - Formatting/style (follow existing conventions)
 - Obvious bug fixes
 - Anything with only one reasonable approach
+
+## Agents
+- **`release` subagent** (`~/.vibe/agents/release.toml`): releases a git repo when the user explicitly asks. Spawn it with `config_name = "release"` and the repo path as the message. It runs two phases and stops after phase 1 with a proposal ending in a `CHOICES` block; the system prompt truncates its description, so this relay protocol lives here:
+    - Render the block with `ask_user_question`: header `Release`, question = the block's `question` line, one option per `-` line in order (label `vX.Y.Z (<bump>)`, `recommended: true` on the line marked `recommended`; description = the line's reason), plus a `Cancel` option. Notes edits and issues to keep open come back via the free-text answer.
+    - On a pick, relay the picked label (+ any free text) to the same child with `tools.agents.send_message`; on Cancel send nothing and stop the child with `tools.agents.interrupt`.
