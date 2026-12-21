@@ -24,7 +24,7 @@ Requires GNU Stow.
 | `homebrew/` | `~/.Brewfile_dotfiles` | Single file; `brew_update` merges it with an optional user-owned `~/.Brewfile` (unique entries) and syncs Homebrew to the result. |
 | `nvim/` | `~/.config/nvim` | Whole directory tracked. |
 | `tmux/` | `~/.tmux` | Whole directory tracked; `~/.tmux.conf` stays user-owned — `setup.sh deploy` appends a `source-file …/.tmux/tmux.conf` line to it. The status bar shows the checkout's version (`git describe --tags`) and `⬇ dotfiles vX.Y.Z` (the version on `origin/main`) when it has unpulled commits (fetched in the background at most hourly); run `dotfiles-update` to update, redeploy and see what's new. |
-| `vibe/` | `~/.vibe` | Config, global instructions, plan skill and release agent tracked; runtime/secret state excluded via `.gitignore` allowlist. Standard Stow folding applies. |
+| `vibe/` | `~/.vibe` | Config, global instructions and release agent tracked; runtime/secret state excluded via `.gitignore` allowlist. Standard Stow folding applies. |
 | `vim/` | `~/.vimrc`, `~/.vim` | Whole directory tracked. |
 | `zsh/` | `~/.config/zsh/{functions,completions}` | Whole directory tracked; `~/.zshrc` stays user-owned — `setup.sh deploy` appends a `source …/functions/init/init.zsh` line to it. Regenerate completions with `generate_completions`. |
 

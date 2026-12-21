@@ -18,6 +18,3 @@ stow_modules/vibe/.vibe/**
 !stow_modules/vibe/.vibe/AGENTS.md
 !stow_modules/vibe/.vibe/agents/
 !stow_modules/vibe/.vibe/agents/release.toml
-!stow_modules/vibe/.vibe/skills/
-!stow_modules/vibe/.vibe/skills/plan/
-!stow_modules/vibe/.vibe/skills/plan/SKILL.md
