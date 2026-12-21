@@ -18,4 +18,4 @@ stow_modules/vibe/.vibe/**
 !stow_modules/vibe/.vibe/AGENTS.md
 !stow_modules/vibe/.vibe/agents/
 !stow_modules/vibe/.vibe/agents/release.toml
-!stow_modules/vibe/.vibe/agents/plan.toml
+!stow_modules/vibe/.vibe/agents/planner.toml
