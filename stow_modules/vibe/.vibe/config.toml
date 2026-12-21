@@ -1,0 +1,6 @@
+theme = "tokyo-night"
+vim_keybindings = true
+default_approval_policy = "smart-approve"
+
+[tools.bash]
+sensitive_patterns = ["sudo", "ansible", "ssh", "scp", "rsync", "curl", "bootc switch", "bootc upgrade", "bootc rollback", "./trust.sh --fix"]
