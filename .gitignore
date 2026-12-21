@@ -12,3 +12,10 @@ stow_modules/claude/.claude/**
 !stow_modules/claude/.claude/agents/release.md
 
 stow_modules/copilot/.copilot/settings.json.lock
+
+stow_modules/vibe/.vibe/**
+!stow_modules/vibe/.vibe/config.toml
+!stow_modules/vibe/.vibe/AGENTS.md
+!stow_modules/vibe/.vibe/skills/
+!stow_modules/vibe/.vibe/skills/plan/
+!stow_modules/vibe/.vibe/skills/plan/SKILL.md
