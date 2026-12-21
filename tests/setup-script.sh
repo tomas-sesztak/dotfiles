@@ -27,6 +27,7 @@ assert_deployed() {
 	assert_true ".vibe/config.toml" test "$HOME/.vibe/config.toml" -ef "$MODULES/vibe/.vibe/config.toml"
 	assert_true ".vibe/AGENTS.md" test "$HOME/.vibe/AGENTS.md" -ef "$MODULES/vibe/.vibe/AGENTS.md"
 	assert_true ".vibe/skills/plan/SKILL.md" test "$HOME/.vibe/skills/plan/SKILL.md" -ef "$MODULES/vibe/.vibe/skills/plan/SKILL.md"
+	assert_true ".vibe/agents/release.toml" test "$HOME/.vibe/agents/release.toml" -ef "$MODULES/vibe/.vibe/agents/release.toml"
 	assert_true ".Brewfile_dotfiles" links_to "$HOME/.Brewfile_dotfiles" "$MODULES/homebrew/.Brewfile_dotfiles"
 	assert_true ".config/nvim" links_to "$HOME/.config/nvim" "$MODULES/nvim/.config/nvim"
 	assert_true ".config/git/ignore" test "$HOME/.config/git/ignore" -ef "$MODULES/git/.config/git/ignore"
