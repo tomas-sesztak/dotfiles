@@ -8,6 +8,7 @@
 - **Podman:**
     - Ask before running commands containing prune rm or delete
 - **Safety:** Do not execute destructive file system operations (`rm -rf`, raw database drops) without explicit permission
+- **Vibe config:** When asked to change Vibe's own configuration (anything under `~/.vibe/`), work in the dotfiles repo at `~/Documents/hub/dotfiles/stow_modules/vibe/.vibe/` instead — it is trusted for agentic work. After editing, run `setup.sh deploy` from the dotfiles repo root to apply changes to `$HOME`.
 
 ## Code Style & Formatting
 - Write concise, self-documenting code. Favor strong typing (TypeScript, type hints in Python)
