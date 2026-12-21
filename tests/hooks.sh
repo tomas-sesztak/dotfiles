@@ -175,14 +175,15 @@ for word in setup.sh stow develop; do
 done
 assert_not_contains "vibe release agent: no closing keyword in notes" "Closes #" "$vibe_release_agent"
 
-vibe_plan_agent=$(cat "$MODULES/vibe/.vibe/agents/plan.toml")
-assert_contains "vibe plan agent: primary" 'agent_type = "agent"' "$vibe_plan_agent"
-assert_contains "vibe plan agent: writes disabled" 'disabled_tools = ["edit", "write_file"]' "$vibe_plan_agent"
-assert_contains "vibe plan agent: Bash asks" 'permission = "ask"' "$vibe_plan_agent"
-assert_contains "vibe plan agent: requires ask policy" "session approval policy is \`ask\`" "$vibe_plan_agent"
-assert_contains "vibe plan agent: no execution" 'Plan approval is not approval to execute' "$vibe_plan_agent"
-assert_contains "vibe plan agent: explicit handoff" '/agent default' "$vibe_plan_agent"
-assert_not_contains "vibe plan agent: no skill dependency" '/plan' "$vibe_plan_agent"
+vibe_planner_agent=$(cat "$MODULES/vibe/.vibe/agents/planner.toml")
+assert_contains "vibe planner agent: primary" 'agent_type = "agent"' "$vibe_planner_agent"
+assert_contains "vibe planner agent: display name" 'display_name = "Planner"' "$vibe_planner_agent"
+assert_contains "vibe planner agent: writes disabled" 'disabled_tools = ["edit", "write_file"]' "$vibe_planner_agent"
+assert_contains "vibe planner agent: Bash asks" 'permission = "ask"' "$vibe_planner_agent"
+assert_contains "vibe planner agent: requires ask policy" "session approval policy is \`ask\`" "$vibe_planner_agent"
+assert_contains "vibe planner agent: no execution" 'Plan approval is not approval to execute' "$vibe_planner_agent"
+assert_contains "vibe planner agent: explicit handoff" '/agent default' "$vibe_planner_agent"
+assert_not_contains "vibe planner agent: no skill dependency" '/plan' "$vibe_planner_agent"
 for word in setup.sh stow develop; do
-	assert_not_contains "vibe plan agent: repo-agnostic, no $word" "$word" "$vibe_plan_agent"
+	assert_not_contains "vibe planner agent: repo-agnostic, no $word" "$word" "$vibe_planner_agent"
 done
