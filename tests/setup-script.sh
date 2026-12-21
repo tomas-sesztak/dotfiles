@@ -23,6 +23,11 @@ assert_deployed() {
 	assert_true ".tmux" links_to "$HOME/.tmux" "$MODULES/tmux/.tmux"
 	assert_true ".copilot" links_to "$HOME/.copilot" "$MODULES/copilot/.copilot"
 	assert_true ".claude" links_to "$HOME/.claude" "$MODULES/claude/.claude"
+	assert_true ".vibe" links_to "$HOME/.vibe" "$MODULES/vibe/.vibe"
+	assert_true ".vibe/config.toml" test "$HOME/.vibe/config.toml" -ef "$MODULES/vibe/.vibe/config.toml"
+	assert_true ".vibe/AGENTS.md" test "$HOME/.vibe/AGENTS.md" -ef "$MODULES/vibe/.vibe/AGENTS.md"
+	assert_true ".vibe/skills/plan/SKILL.md" test "$HOME/.vibe/skills/plan/SKILL.md" -ef "$MODULES/vibe/.vibe/skills/plan/SKILL.md"
+	assert_true ".vibe/agents/release.toml" test "$HOME/.vibe/agents/release.toml" -ef "$MODULES/vibe/.vibe/agents/release.toml"
 	assert_true ".Brewfile_dotfiles" links_to "$HOME/.Brewfile_dotfiles" "$MODULES/homebrew/.Brewfile_dotfiles"
 	assert_true ".config/nvim" links_to "$HOME/.config/nvim" "$MODULES/nvim/.config/nvim"
 	assert_true ".config/git/ignore" test "$HOME/.config/git/ignore" -ef "$MODULES/git/.config/git/ignore"
@@ -51,7 +56,7 @@ assert_eq "redeploy keeps one .zshrc line" 1 "$(source_lines "$HOME/.zshrc" "$ZS
 assert_eq "redeploy keeps one .tmux.conf line" 1 "$(source_lines "$HOME/.tmux.conf" "$TMUX_INIT")"
 
 assert_status "undeploy" 0 "$SETUP" undeploy
-for path in .vimrc .vim .bashrc .tmux .copilot .claude .Brewfile_dotfiles .config/nvim .config/git/ignore .config/zsh/functions; do
+for path in .vimrc .vim .bashrc .tmux .copilot .claude .vibe .Brewfile_dotfiles .config/nvim .config/git/ignore .config/zsh/functions; do
 	assert_true "undeploy removes $path" absent "$HOME/$path"
 done
 

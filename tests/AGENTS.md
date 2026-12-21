@@ -5,14 +5,14 @@ Local only (no git hooks or test CI); run via `make test` (or `lint`, `unit`, `i
 - `lib.sh` — sourced by each test: assertions, temp `HOME`/XDG dirs, private tmux socket, pty client (`attach_client`, via `python3`), cleanup trap.
 - `guard.sh` (unit) — copilot `guard-destructive` rules.
 - `sanitize.sh` (unit) — `_agent-sanitize-name`.
-- `hooks.sh` (unit) — claude/copilot tmux agent-state hooks; tester/builder Bash guards, run through both claude and copilot copies to keep allowlists in sync; copilot agent frontmatter; tester/builder agent body parity; release agent stays repo-agnostic; agent delegation rules in copilot/claude global instructions.
+- `hooks.sh` (unit) — claude/copilot tmux agent-state hooks; tester/builder Bash guards, run through both claude and copilot copies to keep allowlists in sync; copilot agent frontmatter; tester/builder agent body parity; release agent (claude and vibe) stays repo-agnostic; agent delegation rules in copilot/claude global instructions.
 - `brew.sh` (unit) — `brew_update` step order and failure handling, via a stub `brew`.
 - `update-check.sh` (unit) — tmux `dotfiles-update-check` fetch throttling, upstream tag shown, count fallback, via a local bare remote.
 - `dotfiles-update.sh` (unit) — `dotfiles-update` fast-forward, rewritten history, tmux reload/popup, via a local bare remote and stub `less`/`tmux`/`setup.sh`.
 - `version.sh` (unit) — tmux `dotfiles-version` output on/past/without a tag.
 - `zsh-plugins.sh` (unit) — native autosuggestions/syntax highlighting, driven in an interactive zsh via `zsh/zpty`.
 - `kube-prompt.sh` (unit) — kubeconfig cluster in the zsh prompt, via fixture kubeconfigs.
-- `setup-script.sh` (integration) — `setup.sh` deploy/undeploy, source lines, `--no-claude`, conflicts.
+- `setup-script.sh` (integration) — `setup.sh` deploy/undeploy, source lines, `--no-claude`, conflicts, and Vibe package file deployment.
 - `tmux.sh` (integration) — tmux config and agent scripts on an isolated server, including popup bindings with a crafted cwd.
 - `editors.sh` (integration) — nvim and vim start without errors; nvim buffer picker with crafted names, via a stub `fzf`.
 
