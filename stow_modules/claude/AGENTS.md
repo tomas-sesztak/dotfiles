@@ -15,6 +15,7 @@ Deploys `.claude/` → `~/.claude`; `~/.claude` stays a real dir (runtime state)
 ## Decisions
 - `~/.claude` holds real runtime/secret state; root `.gitignore` ignores `stow_modules/claude/.claude/**` and `!`-negates tracked files (nested files need their dir negated too).
 - Google claude.ai connectors (Gmail, Calendar, Drive) are off in Claude Code via `deniedMcpServers` + `permissions.deny`; still enabled on claude.ai/mobile.
+- Artifacts (built-in `claude-artifacts` MCP server) are off in Claude Code via the same two settings; still available on claude.ai.
 - No skills are tracked; a local `skills/synced/` (Claude Code skill sync) is covered by the `.claude/**` ignore.
 - `tester-bash-guard.sh` allowlist is mirrored in `copilot/.copilot/hooks/tester-bash-guard.sh`; keep in sync.
 - tester's no-edit rule is enforced by an agent-scoped hook, not `permissions`, so it doesn't affect the main session.
