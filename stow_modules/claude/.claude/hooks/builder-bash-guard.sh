@@ -1,39 +1,25 @@
 #!/bin/sh
-# PreToolUse guard for the builder agent: Bash may only run build commands.
+# PreToolUse guard for the builder agent: denies what is never part of a build.
+# Safety net, not a sandbox: scripts and Makefiles are not inspected.
 cmd=$(jq -r '.tool_input.command // empty' 2>/dev/null)
 
 deny() {
-	echo "builder-bash-guard: $1; only build commands are allowed (make [-k] [-C dir] [all|build|compile|dist|image|package[-*]], cargo build, go build, npm/pnpm/yarn run build, tsc, cmake --build, mvn compile|package, gradle build|assemble, dotnet build, podman build|images|inspect, echo, date [-u] [-I*|+FORMAT])" >&2
+	echo "builder-bash-guard: $1 is not part of building; report this to the caller, do not work around it" >&2
 	exit 2
 }
 
 [ -n "$cmd" ] || deny "empty command"
-case $cmd in
-*[!A-Za-z0-9_./:=@,+%\ -]*) deny "shell metacharacters not allowed" ;;
-esac
 
-arg='[A-Za-z0-9_./:=@,+-]+'
-safe='[A-Za-z0-9_./:@,+-]+'
-target='(all|build|compile|dist|image|package)(-[A-Za-z0-9_.-]+)?'
-printf '%s\n' "$cmd" | grep -Eqx \
-	-e "make( (-k|-j[0-9]*|-C $safe|$target))*" \
-	-e "cargo build( $arg)*" \
-	-e "go build( $arg)*" \
-	-e "(npm|pnpm|yarn) run build[A-Za-z0-9:_-]*( $arg)*" \
-	-e "(npx )?tsc( $arg)*" \
-	-e "cmake --build( $arg)*" \
-	-e "mvn( $arg)* (compile|package)( $arg)*" \
-	-e "(\./gradlew|gradle) (build|assemble)( $arg)*" \
-	-e "dotnet build( $arg)*" \
-	-e "podman (build|buildx build|compose build|images|image ls|inspect|image inspect)( $arg)*" \
-	-e "echo( $arg)*" \
-	-e "date( -u)?( -I(date|hours|minutes|seconds|ns)?| \+[%A-Za-z0-9:_.-]+)?" ||
-	deny "command not allowed"
+# word boundaries; leading - excluded so flags like --rm pass
+b='(^|[^A-Za-z0-9_.-])'
+e='([^A-Za-z0-9_.=/-]|$)'
+sub='[[:space:]]([^;&|]*[[:space:]])?'
+has() { printf '%s\n' "$cmd" | grep -Eq -e "$b$1$e"; }
 
-case " $cmd" in
-*" -exec"* | *" -toolexec"* | *" --config"*) deny "flag not allowed" ;;
-esac
-case $cmd in
-podman*" -v"* | podman*" --volume"* | podman*" --mount"*) deny "podman mounts not allowed" ;;
-esac
+has '(sudo|doas|pkexec|run0|su)' && deny "privilege escalation"
+has 'rm' && deny "file deletion"
+has "(podman|docker|buildah)$sub(rm|rmi|prune|push|reset)" && deny "container deletion or upload"
+has "git$sub(push|commit|reset|clean|checkout|switch|restore|stash|merge|rebase)" && deny "git change"
+has "make$sub((un)?(install|deploy)|publish|push)" && deny "install or publish"
+has "(npm|pnpm|yarn|cargo)${sub}publish" && deny "install or publish"
 exit 0

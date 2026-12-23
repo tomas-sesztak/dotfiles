@@ -108,13 +108,17 @@ TESTER_DENY=('' 'make SHELL=sh' 'make; rm x' 'make && touch x' 'echo a > f' 'sed
 	'go test -coverprofile=/x' 'cargo test --target-dir=/x' 'pytest --basetemp=/x' 'pytest --pastebin=all'
 	'pytest --junitxml=/x' 'pytest -p evil' 'pytest -c /x' 'npm test --script-shell=/x'
 	'bash x.sh' 'bash /x/a.sh' 'zsh x.zsh' 'bash -n +n x.sh' 'bash -n a.sh b.sh' 'bash -n -c x' 'bash -x/tests/a.sh' 'shellcheck x; rm x')
-BUILDER_ALLOW=('make -C x build' 'cargo build --release' 'go build -o bin/x ./...' 'npm run build:prod' 'npx tsc --noEmit'
-	'mvn -q package' './gradlew build' 'podman build -t foo:1 -f Containerfile .' 'podman images' 'podman inspect foo:1' 'echo waiting'
-	'date' 'date -u +%s' 'date +%FT%T' 'date -Iseconds' 'make' 'make build-image')
 # shellcheck disable=SC2016
-BUILDER_DENY=('' 'podman run foo' 'podman push foo' 'podman rm x' 'podman image prune' 'podman build -v /:/h .'
-	'podman build --volume=/:/h .' 'cargo build; rm x' 'cargo test' 'curl x' 'go build -toolexec=touch' 'make SHELL=sh' 'echo a > f' 'echo $(id)' 'echo a; rm x'
-	'date -s 2020-01-01' 'date --set=x' 'date -f /etc/passwd' 'date +%s; rm x' 'echo %s' $'date\nrm x' 'make deploy' 'make clean' 'make install' 'make -C x undeploy')
+BUILDER_ALLOW=('make' 'make -C x build' 'make build FOO=x' 'make clean all' 'make install-deps' 'cargo build --release' 'go build -o bin/x ./...'
+	'npm ci && npm run build:prod' 'npx tsc --noEmit' 'mvn -q package' './gradlew build' 'just build' 'zig build' './x.sh' 'bash /x/y.sh'
+	'podman build -t foo:1 -f Containerfile .' 'podman build --rm -t foo:push .' 'podman run --rm x make' 'podman images'
+	"podman inspect --format '{{.Id}}' x" 'cd x && make 2>&1 | tail' 'make > build.log' 'echo $(date +%s)' 'git -C x status --short' $'cd x\nmake')
+# shellcheck disable=SC2016
+BUILDER_DENY=('' 'sudo make' 'make && sudo cp a b' '/usr/bin/sudo make' 'doas make' 'pkexec make' 'run0 make' 'su -c make'
+	'rm x' 'make; rm -rf x' 'echo $(rm x)' 'find . | xargs rm' $'make\nrm x' '/bin/rm x' 'bash -c "rm x"'
+	'podman rm x' 'podman rmi x' 'podman image prune -f' 'podman system reset' 'docker push x' 'buildah push x' 'make && podman --log-level=error image rm x'
+	'git push' 'git commit -m x' 'git -C x reset --hard' 'git clean -fd' 'git checkout x' 'git switch x' 'git restore x' 'git stash' 'git merge x' 'git rebase x'
+	'make install' 'make -C x uninstall' 'make deploy' 'make undeploy' 'make build publish' 'make push' 'npm publish' 'pnpm -r publish' 'yarn publish' 'cargo publish')
 
 for c in "${TESTER_ALLOW[@]}"; do check_guard tester allow "$c"; done
 for c in "${TESTER_DENY[@]}"; do check_guard tester deny "$c"; done
@@ -146,7 +150,7 @@ for agent in tester builder; do
 	# shellcheck disable=SC2016
 	case $agent in
 	tester) phrases=('`make -k test`' '`shellcheck <files>`' '`sh|bash|zsh -n <file>`' 'NOT RUN') ;;
-	builder) phrases=('all/build/compile/dist/image/package[-*]' '`date`') ;;
+	builder) phrases=('any script or exact command named in the prompt' 'only if the prompt states that the user approved it' 'never work around it') ;;
 	esac
 	for body_file in "$file" "$MODULES/claude/.claude/agents/$agent.md"; do
 		body=$(awk 'n >= 2; /^---$/ { n++ }' "$body_file")
