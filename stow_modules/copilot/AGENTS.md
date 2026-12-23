@@ -20,7 +20,7 @@ Deploys `.copilot/` → `~/.copilot` (whole dir stowed).
 - guard covers `find -delete`, `git push --force`, any `kubectl`/`oc` op that changes cluster state or the active kubeconfig/context, and ops printing secret values; standalone `--dry-run=client|server` is exempt for create/apply-style ops.
 - tmux hook uses PascalCase events; agent name is read from `session-state/<id>/workspace.yaml`.
 - tester guard is a copy of `claude/.claude/hooks/tester-bash-guard.sh` so packages stay independent (`--no-claude`); keep allowlists in sync. Guard and agent frontmatter tested; agent runtime untested (no `copilot` binary locally).
-- builder guard is a copy of `claude/.claude/hooks/builder-bash-guard.sh` so packages stay independent (`--no-claude`); keep allowlists in sync. Guard and agent frontmatter tested; agent runtime untested (no `copilot` binary locally).
+- builder guard is a copy of `claude/.claude/hooks/builder-bash-guard.sh` so packages stay independent (`--no-claude`); keep denylists in sync. Guard and agent frontmatter tested; agent runtime untested (no `copilot` binary locally).
 - tester/builder agent bodies mirror claude's (except tool wording and async builds); tests check key allowlist phrases in both.
 - `settings.json.lock` is Copilot runtime state; gitignored.
 
