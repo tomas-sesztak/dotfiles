@@ -29,7 +29,7 @@ To change a decision: get approval first, then edit it here in the same PR as th
 
 ### SEC-4: Background work never prompts
 - **Rule:** The background fetch for the update alert runs without credential prompts and at most once an hour, also after a failure.
-- **Why:** Without the limit, every status bar refresh would retry while offline. No prompts: not recorded.
+- **Why:** The check is automated and has to work for every user of this repository, not only its owner, so it cannot rely on someone answering a prompt. Without the limit, every status bar refresh would retry while offline.
 - **Enforced by:** `dotfiles-update-check`, `tests/update-check.sh` (throttling)
 - **Source:** #196
 
