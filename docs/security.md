@@ -29,7 +29,7 @@ To change a decision: get approval first, then edit it here in the same PR as th
 
 ### SEC-4: Background work never prompts
 - **Rule:** The background fetch for the update alert runs without credential prompts and at most once an hour, also after a failure.
-- **Why:** not recorded
+- **Why:** Without the limit, every status bar refresh would retry while offline. No prompts: not recorded.
 - **Enforced by:** `dotfiles-update-check`, `tests/update-check.sh` (throttling)
 - **Source:** #196
 
@@ -38,33 +38,33 @@ To change a decision: get approval first, then edit it here in the same PR as th
 ### SEC-5: Subagent shells are guarded, tightly for `tester`, loosely for `builder`
 - **Rule:** `tester` may run only allowlisted test and lint commands, without shell metacharacters or flags that write, delete, upload or run other binaries. `builder` may run anything except denylisted actions: privilege escalation, `rm`, container removal or push, git changes, install and publish. The guards apply only to these agents, not to the main session.
 - **Accepted limit:** The `builder` guard is a safety net, not a sandbox: it does not look inside scripts or Makefiles.
-- **Why:** `builder` must stay general, so that new build tools need no guard change. `tester`: not recorded.
+- **Why:** `builder` must stay general, so that new build tools need no guard change. For `tester`, an open shell would bypass its no-edit rule.
 - **Enforced by:** `tester-bash-guard.sh` and `builder-bash-guard.sh` in both packages, `tests/hooks.sh`
 - **Source:** #227, #261, #282, #303
 
 ### SEC-6: Copilot asks before destructive commands
 - **Rule:** Copilot needs confirmation for `find -delete`, forced git pushes, any `kubectl` or `oc` command that changes a cluster or the active context, and commands that print secret values. If the guard cannot read its input or rules, it asks.
 - **Accepted limit:** If the hook times out, the command is not stopped.
-- **Why:** not recorded
+- **Why:** Deletions, forced pushes and cluster changes are hard to undo, and printed secrets end up in the model's context and logs. The hook also asks when all tools are allowed.
 - **Enforced by:** `guard-destructive.sh`, `tests/guard.sh`
 - **Source:** #162, #186
 
 ### SEC-7: `setup.sh` deletes only what is provably its own or redundant
 - **Rule:** Deploy may remove dangling links whose target lies in this repository, leftover links at `~/.zshrc` and `~/.tmux.conf`, and a local `~/.config/git/ignore` whose lines are all in the package. Any other conflict stops the deploy. It does not search `$HOME` recursively.
-- **Why:** Recursive search: `$HOME` can be huge. Others: not recorded.
+- **Why:** A conflicting file may hold content that exists nowhere else. No recursive search: `$HOME` can be huge.
 - **Enforced by:** `tests/setup-script.sh`
 - **Source:** #156, #173, #256, #284
 
 ### SEC-8: Google connectors and Artifacts are off in Claude Code
 - **Rule:** Gmail, Google Calendar, Google Drive and Artifacts are blocked with both `deniedMcpServers` and `permissions.deny`.
 - **Scope:** Claude Code only; claude.ai and mobile are not affected.
-- **Why:** not recorded
+- **Why:** Their tools take up context in every session.
 - **Enforced by:** `stow_modules/claude/.claude/settings.json`
 - **Source:** #301, #302
 
 ### SEC-9: Vibe asks before remote and privileged commands
 - **Rule:** `sudo`, `ansible`, `ssh`, `scp`, `rsync`, `curl`, `bootc switch|upgrade|rollback` and `./trust.sh --fix` are listed as sensitive in Vibe's config.
-- **Why:** not recorded
+- **Why:** They can change other machines or the whole system, or send local data elsewhere.
 - **Enforced by:** `stow_modules/vibe/.vibe/config.toml`
 - **Source:** #289
 
@@ -78,7 +78,7 @@ To change a decision: get approval first, then edit it here in the same PR as th
 
 ### SEC-11: GitHub protects branches and version tags
 - **Rule:** `main` and `develop` accept changes only through pull requests and reject force-pushes; `develop` cannot be deleted. Tags matching `v*` cannot be moved or deleted.
-- **Why:** `develop` is permanent. Others: not recorded.
+- **Why:** `develop` is permanent, and a version must always mean the same commit. GitHub enforces this even if an agent ignores its instructions.
 - **Enforced by:** GitHub rulesets "Protected main", "Protected develop", "Immutable version tags"
 - **Source:** #206, repository settings
 

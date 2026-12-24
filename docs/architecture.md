@@ -13,7 +13,7 @@ To change a decision: get approval first, then edit it here in the same PR as th
 
 ### ARCH-2: One package per tool, discovered automatically
 - **Rule:** Each directory directly under `stow_modules/` is a Stow package that mirrors its layout in `$HOME`. `setup.sh` finds packages itself; there is no package list to maintain.
-- **Why:** not recorded
+- **Why:** Adding or removing a tool needs no `setup.sh` change, and there is no list that can go stale.
 - **Enforced by:** `setup.sh`, `tests/setup-script.sh`
 - **Source:** #4, #72
 
@@ -25,7 +25,7 @@ To change a decision: get approval first, then edit it here in the same PR as th
 
 ### ARCH-4: Entry-point files belong to the user
 - **Rule:** `~/.zshrc`, `~/.tmux.conf`, `~/.gitconfig` and `~/.Brewfile` are not tracked. For zsh and tmux, `setup.sh deploy` adds one line that sources the tracked config, and only if it is missing.
-- **Why:** `~/.gitconfig` holds the user's identity. Others: not recorded.
+- **Why:** `~/.gitconfig` holds the user's identity. The others hold machine-specific settings and packages.
 - **Enforced by:** `setup.sh`, `tests/setup-script.sh`
 - **Source:** #156, #157, #173, #284
 
@@ -37,7 +37,7 @@ To change a decision: get approval first, then edit it here in the same PR as th
 
 ### ARCH-6: tmux is the only multiplexer
 - **Rule:** Pane navigation, agent scripts and agent state support tmux only. Agent scripts exit with an error outside it.
-- **Why:** not recorded
+- **Why:** herdr was replaced by herdr-core, which runs on target machines, not on this one.
 - **Enforced by:** `tests/tmux.sh`
 - **Source:** #255
 
@@ -49,14 +49,14 @@ To change a decision: get approval first, then edit it here in the same PR as th
 
 ### ARCH-8: Shell and editor features are native
 - **Rule:** zsh autosuggestions and syntax highlighting, and the nvim, vim and tmux plugins, are code in this repository. No plugin managers and no third-party plugins.
-- **Why:** For zsh: the same code runs on macOS and Linux, with no lookups in Homebrew or `/usr/share`. Others: not recorded.
+- **Why:** No third-party code runs in the shell or editor, and a deploy works offline. For zsh also: the same code runs on macOS and Linux, with no lookups in Homebrew or `/usr/share`.
 - **Enforced by:** `tests/zsh-plugins.sh` (zsh), review
 - **Source:** #33, #48, #198
 
 ### ARCH-9: Linux and macOS are both supported
 - **Rule:** Shared config works on both. Platform-specific parts are guarded by an OS check.
 - **Known limit:** The test suite has only been recorded as run on Fedora.
-- **Why:** not recorded
+- **Why:** The user works on both.
 - **Enforced by:** review
 - **Source:** #42, #149, #185, #198
 
