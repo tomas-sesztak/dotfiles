@@ -13,6 +13,7 @@
 - run `make test` before a commit, except when it changes only documentation or comments; files deployed from `stow_modules/` (incl. agent `.md`) are not documentation
 - don't read color themes unless instructed to
 - git: branch from fresh `develop` (not main); open PRs with `gh pr create --base develop`
+- merge PRs with a merge commit (`gh pr merge --merge`), never squash or rebase
 - `develop` → `main` promotion only by the user, or by the `release` agent after the user picks the version
 - `develop` is permanent: never delete it (local or remote), incl. after a develop → main merge (`gh pr merge` without `--delete-branch`)
 - after a PR into `develop` is merged (`gh pr view <pr> --json state` is `MERGED`), close the issues its body links with closing keywords: `gh issue close <n> -c "Merged into develop in #<pr>"`; GitHub does this only for `main`
