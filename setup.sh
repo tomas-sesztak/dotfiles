@@ -110,9 +110,19 @@ drop_redundant_git_ignore() {
 	echo "removed ~/.config/git/ignore: all its lines are in the git package"
 }
 
+# without ~/.gitconfig, `git config --global` would write the identity into the tracked config
+ensure_gitconfig() {
+	local gitconfig="$HOME/.gitconfig"
+
+	[[ ! -e "$gitconfig" && ! -L "$gitconfig" ]] || return 0
+	: >"$gitconfig"
+	echo "created empty ~/.gitconfig"
+}
+
 if [[ "$action" == "deploy" ]]; then
 	prune_dangling_links
 	drop_redundant_git_ignore
+	ensure_gitconfig
 fi
 
 # per-package agent docs stay in the repo

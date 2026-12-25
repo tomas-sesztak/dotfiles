@@ -30,6 +30,7 @@ assert_deployed() {
 	assert_true ".Brewfile_dotfiles" links_to "$HOME/.Brewfile_dotfiles" "$MODULES/homebrew/.Brewfile_dotfiles"
 	assert_true ".config/nvim" links_to "$HOME/.config/nvim" "$MODULES/nvim/.config/nvim"
 	assert_true ".config/git/ignore" test "$HOME/.config/git/ignore" -ef "$MODULES/git/.config/git/ignore"
+	assert_true ".config/git/config" test "$HOME/.config/git/config" -ef "$MODULES/git/.config/git/config"
 	# stow folds these at ~/.config/zsh, so the link sits one level up
 	assert_true ".config/zsh/functions" test "$HOME/.config/zsh/functions" -ef "$MODULES/zsh/.config/zsh/functions"
 	assert_true ".config/zsh/completions" test "$HOME/.config/zsh/completions" -ef "$MODULES/zsh/.config/zsh/completions"
@@ -46,6 +47,10 @@ fresh_home
 assert_status "deploy" 0 "$SETUP" deploy
 assert_deployed
 assert_true "AGENTS.md not deployed" absent "$HOME/AGENTS.md"
+assert_true "creates .gitconfig" test -f "$HOME/.gitconfig"
+(unset GIT_CONFIG_GLOBAL XDG_CONFIG_HOME && git config --global user.name test)
+assert_contains "identity goes to .gitconfig" "name = test" "$(cat "$HOME/.gitconfig")"
+assert_not_contains "identity stays out of the tracked config" "[user]" "$(cat "$MODULES/git/.config/git/config")"
 assert_eq ".zshrc source line" 1 "$(source_lines "$HOME/.zshrc" "$ZSH_INIT")"
 assert_eq ".tmux.conf source line" 1 "$(source_lines "$HOME/.tmux.conf" "$TMUX_INIT")"
 
@@ -54,8 +59,10 @@ assert_deployed
 assert_eq "redeploy keeps one .zshrc line" 1 "$(source_lines "$HOME/.zshrc" "$ZSH_INIT")"
 assert_eq "redeploy keeps one .tmux.conf line" 1 "$(source_lines "$HOME/.tmux.conf" "$TMUX_INIT")"
 
+assert_contains "redeploy keeps .gitconfig" "name = test" "$(cat "$HOME/.gitconfig")"
+
 assert_status "undeploy" 0 "$SETUP" undeploy
-for path in .vimrc .vim .bashrc .tmux .copilot .claude .vibe .Brewfile_dotfiles .config/nvim .config/git/ignore .config/zsh/functions; do
+for path in .vimrc .vim .bashrc .tmux .copilot .claude .vibe .Brewfile_dotfiles .config/nvim .config/git/ignore .config/git/config .config/zsh/functions; do
 	assert_true "undeploy removes $path" absent "$HOME/$path"
 done
 

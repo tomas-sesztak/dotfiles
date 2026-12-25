@@ -4,6 +4,7 @@
 - **Git:**
     - Never commit directly to `main` or `master`, always pull fresh main and create new branch
     - Never commit, push, or open PRs without explicit permission
+    - Never bypass the secret scan (`git commit --no-verify`); report the finding and ask
 - **Podman:**
     - Ask before running destructive commands: `podman … prune`, `podman rm`, `podman rmi`, `podman volume rm`, `podman network rm`
 - **Safety:** Do not execute destructive file system operations (`rm -rf`, raw database drops) without explicit permission

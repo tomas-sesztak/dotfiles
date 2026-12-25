@@ -88,5 +88,12 @@ To change a decision: get approval first, then edit it here in the same PR as th
 - **Enforced by:** `.github/workflows/claude.yml`
 - **Source:** #171
 
+### SEC-13: Every commit is scanned for secrets
+- **Rule:** The tracked global git config runs `gitleaks` as a pre-commit hook in every repository. A finding blocks the commit, and so does a missing `gitleaks`. Findings are redacted. Agents never bypass the scan.
+- **Accepted limits:** `--no-verify` skips it, and git runs no pre-commit hook for cherry-picks and clean merges. Git older than 2.54 ignores the hook without a warning.
+- **Why:** A pushed secret has to be rotated. A global hook needs no setup per clone and also covers new repositories.
+- **Enforced by:** `stow_modules/git/.config/git/config`, `tests/git-hook.sh`; agents: global instructions
+- **Source:** #PRNUM
+
 ## Local decisions
 Equally binding: the `AGENTS.md` files listed in [architecture](architecture.md#local-decisions).
