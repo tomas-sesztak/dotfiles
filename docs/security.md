@@ -82,11 +82,8 @@ To change a decision: get approval first, then edit it here in the same PR as th
 - **Enforced by:** GitHub rulesets "Protected main", "Protected develop", "Immutable version tags"
 - **Source:** #206, repository settings
 
-### SEC-12: Only the owner can trigger the GitHub Claude workflow
-- **Rule:** `@claude` mentions from anyone else skip the job. The workflow has read access to contents, pull requests, issues and actions; its only write permission is `id-token`.
-- **Why:** The action's own check would also admit future collaborators.
-- **Enforced by:** `.github/workflows/claude.yml`
-- **Source:** #171
+### SEC-12: Retired
+The GitHub Claude workflow was removed.
 
 ## Local decisions
 Equally binding: the `AGENTS.md` files listed in [architecture](architecture.md#local-decisions).
