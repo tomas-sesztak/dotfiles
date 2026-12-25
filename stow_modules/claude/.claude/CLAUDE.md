@@ -10,6 +10,7 @@
     - Ask before running commands containing prune rm or delete
 - **Safety:** Do not execute destructive file system operations (`rm -rf`, raw database drops) without explicit permission
 - **Testing:** delegate test/lint runs to the `tester` agent
+    - Skip tests, lint and builds when the whole diff is documentation or comments. Still run them if a test or tool reads the changed text (agent instructions, lint directives, shebangs, generated docs) or if unsure. Say that they were skipped
 - **Building:** delegate builds to the `builder` agent
 - **Exploring:** if answering needs 4+ search/read calls, delegate to the `Explore` agent with `model: haiku`; search directly otherwise, since each handoff costs a main-model turn
 

@@ -9,8 +9,8 @@
 ## Rules
 - CLAUDE.md / AGENTS.md: Goal and Rules are managed by user, other sections by agents
 - update README.md when hotkeys are changed
-- test every change, note tools used
-- always run `make test` before a commit
+- test every change that can affect behaviour, note tools used
+- run `make test` before a commit, except when it changes only documentation or comments; files deployed from `stow_modules/` (incl. agent `.md`) are not documentation
 - don't read color themes unless instructed to
 - git: branch from fresh `develop` (not main); open PRs with `gh pr create --base develop`
 - `develop` → `main` promotion only by the user, or by the `release` agent after the user picks the version

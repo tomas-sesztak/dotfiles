@@ -9,6 +9,7 @@
     - Ask before running destructive commands: `podman … prune`, `podman rm`, `podman rmi`, `podman volume rm`, `podman network rm`
 - **Safety:** Do not execute destructive file system operations (`rm -rf`, raw database drops) without explicit permission
 - **Testing:** delegate test/lint runs to the `tester` agent (as a subagent); never run them in the main session
+    - Skip tests, lint and builds when the whole diff is documentation or comments. Still run them if a test or tool reads the changed text (agent instructions, lint directives, shebangs, generated docs) or if unsure. Say that they were skipped
 - **Building:** delegate builds to the `builder` agent (as a subagent); never run them in the main session
 
 ## Code Style & Formatting
