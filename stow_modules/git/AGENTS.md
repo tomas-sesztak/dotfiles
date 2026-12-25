@@ -2,7 +2,7 @@
 Deploys `.config/git/{config,ignore}` → `~/.config/git/`: git's second global config file, read before `~/.gitconfig`, and its default global ignore file (no `core.excludesFile` needed).
 
 ## Files
-- `.config/git/config` — `gitleaks` pre-commit hook for every repo (SEC-13), defined with `hook.<name>.*` (git 2.54+).
+- `.config/git/config` — `gitleaks` pre-commit hook for every repo (see `docs/security.md`), defined with `hook.<name>.*` (git 2.54+).
 - `.config/git/ignore` — patterns ignored in every repo: Claude Code local settings and worktrees, macOS, Vim, Python and Ansible leftovers.
 
 ## Decisions
