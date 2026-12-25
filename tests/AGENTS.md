@@ -1,5 +1,5 @@
 # tests
-Local only (no git hooks or test CI); run via `make test` (or `lint`, `unit`, `integration`); bare `make` prints help.
+Local only (no test hooks or test CI); run via `make test` (or `lint`, `unit`, `integration`); bare `make` prints help.
 
 ## Files
 - `lib.sh` — sourced by each test: assertions, temp `HOME`/XDG dirs, private tmux socket, pty client (`attach_client`, via `python3`), cleanup trap.
@@ -12,6 +12,7 @@ Local only (no git hooks or test CI); run via `make test` (or `lint`, `unit`, `i
 - `version.sh` (unit) — tmux `dotfiles-version` output on/past/without a tag.
 - `zsh-plugins.sh` (unit) — native autosuggestions/syntax highlighting, driven in an interactive zsh via `zsh/zpty`.
 - `kube-prompt.sh` (unit) — kubeconfig cluster in the zsh prompt, via fixture kubeconfigs.
+- `git-hook.sh` (unit) — tracked git config blocks commits with a secret (also in a worktree) or without `gitleaks`; needs git 2.54+.
 - `setup-script.sh` (integration) — `setup.sh` deploy/undeploy, source lines, `--no-claude`, conflicts, and Vibe package file deployment.
 - `tmux.sh` (integration) — tmux config and agent scripts on an isolated server, including popup bindings with a crafted cwd.
 - `editors.sh` (integration) — nvim and vim start without errors; nvim buffer picker with crafted names, via a stub `fzf`.

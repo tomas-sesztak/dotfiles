@@ -82,7 +82,7 @@ To change a decision: get approval first, then edit it here in the same PR as th
 ## Testing and documentation
 
 ### DES-12: Tests are local and isolated
-- **Rule:** No test CI and no git hooks. Tests use a temporary `$HOME`, a private tmux server and an isolated git config, and never touch the real setup.
+- **Rule:** No test CI and no git hooks that run tests; the global secret scan (SEC-13) is not a test. Tests use a temporary `$HOME`, a private tmux server and an isolated git config, and never touch the real setup.
 - **Why:** There is a single developer; CI will be added later. Isolation protects the live setup and keeps local settings from changing the results.
 - **Enforced by:** `tests/lib.sh`
 - **Source:** #185

@@ -33,9 +33,9 @@ lint: ## syntax checks, shellcheck, JSON and TOML parsing
 	@python3 -c 'import sys, tomllib; [tomllib.load(open(f, "rb")) for f in sys.argv[1:]]' $(TOML_FILES)
 	@echo "lint: ok"
 
-unit: ## hook, guard and shell function tests
-	$(call require,bash zsh jq git)
-	$(call run_tests,guard sanitize hooks brew update-check version dotfiles-update zsh-plugins kube-prompt)
+unit: ## agent hook, secret scan, guard and shell function tests
+	$(call require,bash zsh jq git gitleaks)
+	$(call run_tests,guard sanitize hooks brew update-check version dotfiles-update zsh-plugins kube-prompt git-hook)
 
 integration: ## setup.sh, tmux, nvim and vim in a temp HOME
 	$(call require,bash zsh git jq stow tmux nvim vim python3)

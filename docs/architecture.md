@@ -24,7 +24,7 @@ To change a decision: get approval first, then edit it here in the same PR as th
 - **Source:** #215
 
 ### ARCH-4: Entry-point files belong to the user
-- **Rule:** `~/.zshrc`, `~/.tmux.conf`, `~/.gitconfig` and `~/.Brewfile` are not tracked. For zsh and tmux, `setup.sh deploy` adds one line that sources the tracked config, and only if it is missing.
+- **Rule:** `~/.zshrc`, `~/.tmux.conf`, `~/.gitconfig` and `~/.Brewfile` are not tracked. For zsh and tmux, `setup.sh deploy` adds one line that sources the tracked config, and only if it is missing. It also creates an empty `~/.gitconfig` if there is none, so that `git config --global` never writes into the tracked `~/.config/git/config`.
 - **Why:** `~/.gitconfig` holds the user's identity. The others hold machine-specific settings and packages.
 - **Enforced by:** `setup.sh`, `tests/setup-script.sh`
 - **Source:** #156, #157, #173, #284
