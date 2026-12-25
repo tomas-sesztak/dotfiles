@@ -93,7 +93,7 @@ To change a decision: get approval first, then edit it here in the same PR as th
 - **Accepted limits:** `--no-verify` skips it, and git runs no pre-commit hook for cherry-picks and clean merges. Git older than 2.54 ignores the hook without a warning.
 - **Why:** A pushed secret has to be rotated. A global hook needs no setup per clone and also covers new repositories.
 - **Enforced by:** `stow_modules/git/.config/git/config`, `tests/git-hook.sh`; agents: global instructions
-- **Source:** #PRNUM
+- **Source:** #312
 
 ## Local decisions
 Equally binding: the `AGENTS.md` files listed in [architecture](architecture.md#local-decisions).
