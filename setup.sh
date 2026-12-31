@@ -147,11 +147,22 @@ keep_state_dirs_real() {
 	done
 }
 
+# without this flag, Claude Code's first start asks for a theme although settings.json has one
+ensure_claude_onboarded() {
+	local state="$HOME/.claude.json"
+
+	[[ " ${packages[*]} " == *" claude "* ]] || return 0
+	[[ ! -e "$state" && ! -L "$state" ]] || return 0
+	(umask 077 && echo '{"hasCompletedOnboarding": true}' >"$state")
+	echo "created ~/.claude.json: skips Claude Code's first-run setup"
+}
+
 if [[ "$action" == "deploy" ]]; then
 	prune_dangling_links
 	keep_state_dirs_real
 	drop_redundant_git_ignore
 	ensure_gitconfig
+	ensure_claude_onboarded
 fi
 
 # per-package agent docs stay in the repo
