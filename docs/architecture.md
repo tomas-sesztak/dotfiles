@@ -5,7 +5,7 @@ The Rules in [`AGENTS.md`](../AGENTS.md) apply too and are not repeated here.
 
 To change a decision: get approval first, then edit it here in the same PR as the code.
 
-- **GNU Stow deploys everything:** dotfiles reach `$HOME` as symlinks made by GNU Stow, run through `setup.sh`. Directories are linked as a whole where possible, not file by file.
+- **GNU Stow deploys everything:** dotfiles reach `$HOME` as symlinks made by GNU Stow, run through `setup.sh`. Directories are linked as a whole where possible, not file by file. Exception: `~/.claude`, `~/.copilot` and `~/.vibe` are always real directories with links inside, because these tools write secrets and state there, which must not land in this repository.
 - **One package per tool, discovered automatically:** each directory directly under `stow_modules/` is a Stow package that mirrors its layout in `$HOME`. `setup.sh` finds packages itself, so there is no package list to maintain or go stale.
 - **The deploy contract is the public API:** the `setup.sh` CLI and flags, the package names and the deployed paths in `$HOME`. SemVer applies to these, which keeps version bumps conservative; the bump rules are in [`AGENTS.md`](../AGENTS.md).
 - **Entry-point files belong to the user:** `~/.zshrc`, `~/.tmux.conf`, `~/.gitconfig` and `~/.Brewfile` are not tracked: `~/.gitconfig` holds the user's identity, the others hold machine-specific settings and packages. For zsh and tmux, `setup.sh deploy` adds one line that sources the tracked config, and only if it is missing. It also creates an empty `~/.gitconfig` if there is none, so that `git config --global` never writes into the tracked `~/.config/git/config`.
