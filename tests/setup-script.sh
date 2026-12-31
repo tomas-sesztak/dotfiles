@@ -56,6 +56,8 @@ assert_status "deploy" 0 "$SETUP" deploy
 assert_deployed
 assert_true "AGENTS.md not deployed" absent "$HOME/AGENTS.md"
 assert_true "creates .gitconfig" test -f "$HOME/.gitconfig"
+assert_eq "skips Claude's first-run setup" true "$(jq .hasCompletedOnboarding "$HOME/.claude.json")"
+assert_eq ".claude.json is private" "-rw-------" "$(find "$HOME/.claude.json" -ls | grep -oE -- '-[rwx-]{9}' | head -n 1)"
 (unset GIT_CONFIG_GLOBAL XDG_CONFIG_HOME && git config --global user.name test)
 assert_contains "identity goes to .gitconfig" "name = test" "$(cat "$HOME/.gitconfig")"
 assert_not_contains "identity stays out of the tracked config" "[user]" "$(cat "$MODULES/git/.config/git/config")"
@@ -96,6 +98,7 @@ assert_eq "new .zshrc has source line" 1 "$(source_lines "$HOME/.zshrc" "$ZSH_IN
 fresh_home
 "$SETUP" deploy --no-claude >/dev/null
 assert_true "--no-claude skips ~/.claude" absent "$HOME/.claude"
+assert_true "--no-claude skips ~/.claude.json" absent "$HOME/.claude.json"
 assert_true "--no-claude deploys the rest" links_to "$HOME/.vimrc" "$MODULES/vim/.vimrc"
 
 fresh_home
@@ -107,7 +110,9 @@ assert_true "undeploy --no-claude removes the rest" absent "$HOME/.vimrc"
 fresh_home
 "$SETUP" deploy >/dev/null
 printf 'secret\n' >"$HOME/.claude/.credentials.json"
+printf '{"userID": "mine"}\n' >"$HOME/.claude.json"
 "$SETUP" deploy >/dev/null
+assert_eq "existing .claude.json is kept" '{"userID": "mine"}' "$(cat "$HOME/.claude.json")"
 "$SETUP" undeploy >/dev/null
 assert_eq "state survives redeploy and undeploy" secret "$(cat "$HOME/.claude/.credentials.json")"
 
