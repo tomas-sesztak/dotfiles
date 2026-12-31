@@ -21,7 +21,7 @@
 - docs/architecture.md, docs/design.md, docs/security.md and nested "Decisions" sections are binding: read them before a change; if a request would break one, stop, name the file and entry and ask; once approved, update it in the same PR
 
 ## Current State
-- `setup.sh [deploy|undeploy] [--no-claude]`: auto-discovers each top-level dir under `stow_modules/` as a Stow package and runs `stow -R`/`stow -D` against `$HOME`; `--no-claude` skips `claude/`. Deploy first removes dangling links into the repo (depth 1 of `$HOME` and package-mirrored dirs). Stow ignores `AGENTS.md` so per-package docs aren't deployed.
+- `setup.sh [deploy|undeploy] [--no-claude]`: auto-discovers each top-level dir under `stow_modules/` as a Stow package and runs `stow -R`/`stow -D` against `$HOME`; `--no-claude` skips `claude/`. Deploy first removes dangling links into the repo (depth 1 of `$HOME` and package-mirrored dirs) and makes `~/.claude`, `~/.copilot` and `~/.vibe` real directories, so runtime state stays out of the repo. Stow ignores `AGENTS.md` so per-package docs aren't deployed.
 - Decisions across packages live in `docs/`.
 - File maps and decisions live in per-area `AGENTS.md` files; read the relevant one before changing that area and keep it current:
 	- `stow_modules/<pkg>/AGENTS.md`: `bash`, `claude`, `copilot`, `git`, `homebrew`, `nvim`, `tmux`, `vibe`, `vim`, `zsh`
