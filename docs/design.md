@@ -1,7 +1,7 @@
 # Design decisions
 
 Binding rules across packages: behaviour, conventions, releases and testing. See also [architecture](architecture.md) and [security](security.md).
-The Rules in [`AGENTS.md`](../AGENTS.md) apply too and are not repeated here. They hold the branch, release and issue-closing policy.
+The Rules in [`AGENTS.md`](../AGENTS.md) apply too and are not repeated here. They hold the branch and release policy.
 
 To change a decision: get approval first, then edit it here in the same PR as the code.
 

@@ -27,12 +27,13 @@
 
 ## Decision-Making Protocol
 
-Before implementing, STOP and ask when:
-- Choosing between multiple valid architectural approaches
-- Introducing a new dependency/library
-- Deciding on data models, API shapes, or file/folder structure
-- Uncertain about requirements or trade-offs
-- A choice would be costly to reverse later
+Before implementing, ask when:
+- Adding a new dependency/library
+- Changing a data model or public API, or reorganizing existing files/folders
+- Choosing between approaches that would be costly to reverse later
+- The request can be read in ways that lead to materially different work
+
+For other choices, pick the sensible option, continue, and say what you chose.
 
 When asking, present:
 1. The decision point

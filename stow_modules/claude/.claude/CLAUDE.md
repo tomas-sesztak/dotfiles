@@ -8,12 +8,12 @@
     - Delete worktree and feature branch after merging
     - Never bypass the secret scan (`git commit --no-verify`); report the finding and ask
 - **Podman:**
-    - Ask before running commands containing prune rm or delete
+    - Ask before running any `prune`, `rm` or `rmi` subcommand (containers, pods, images, volumes, networks, secrets, machines): what they delete can't be restored. The `--rm` flag of `podman run` and `podman build` needs no approval
 - **Safety:** Do not execute destructive file system operations (`rm -rf`, raw database drops) without explicit permission
 - **Testing:** delegate test/lint runs to the `tester` agent
     - Skip tests, lint and builds when the whole diff is documentation or comments. Still run them if a test or tool reads the changed text (agent instructions, lint directives, shebangs, generated docs) or if unsure. Say that they were skipped
 - **Building:** delegate builds to the `builder` agent
-- **Exploring:** if answering needs 4+ search/read calls, delegate to the `Explore` agent with `model: haiku`; search directly otherwise, since each handoff costs a main-model turn
+- **Exploring:** delegate to the `Explore` agent with `model: haiku` for wide searches across many files where only the conclusion matters. Search directly when a handful of calls will do or you need the file contents yourself, since each handoff costs a main-model turn
 
 ## Code Style & Formatting
 - Write concise, self-documenting code. Favor strong typing (TypeScript, type hints in Python)
@@ -22,7 +22,7 @@
 - Avoid adding third-party dependencies for simple tasks that native/built-in libraries can handle
 
 ## Communication & Formatting
-- **Tone:** Direct, concise, technical. Minimal conversational filler
+- **Tone:** Direct, technical. Minimal conversational filler
 - **Errors:** When iterating over a fix, ask user for directions after 3 tries, do not loop endlessly
 - **Refactoring:** Keep diffs small and targeted. Do not rewrite surrounding unchanged code unnecessarily
 
@@ -31,12 +31,13 @@
 
 ## Decision-Making Protocol
 
-Before implementing, STOP and ask when:
-- Choosing between multiple valid architectural approaches
-- Introducing a new dependency/library
-- Deciding on data models, API shapes, or file/folder structure
-- Uncertain about requirements or trade-offs
-- A choice would be costly to reverse later
+Before implementing, ask when:
+- Adding a new dependency/library
+- Changing a data model or public API, or reorganizing existing files/folders
+- Choosing between approaches that would be costly to reverse later
+- The request can be read in ways that lead to materially different work
+
+For other choices, pick the sensible option, continue, and say what you chose.
 
 When asking, present:
 1. The decision point
