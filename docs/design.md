@@ -15,7 +15,7 @@ To change a decision: get approval first, then edit it here in the same PR as th
 - **Same movement keys everywhere:** `Ctrl-h/j/k/l` moves between panes and splits in nvim, vim and tmux, and crosses from an editor split into the neighbouring tmux pane, with no need to know which of them owns a split.
 - **vi keys by default:** zsh, tmux copy mode, Claude Code, Copilot and Vibe use vi key bindings, so every input works like the editor and text can be selected without a mouse.
 - **One colour palette:** the zsh prompt and tmux use the Tokyo Night (Night) hex colours, for consistency.
-- **Update alerts never update:** the tmux status bar only shows that a newer release tag exists; unreleased commits on `main` do not count. Updating changes the live config, so the user picks the moment with a deliberate `dotfiles-update`, which switches the checkout to `main`, moves it to the newest release tag and redeploys. A `main` that is already past that tag stays where it is.
+- **Update alerts never update:** the tmux status bar only shows that a newer release tag exists; unreleased commits on `main` do not count. Updating changes the live config, so the user picks the moment with a deliberate `dotfiles-update`, which switches the checkout to `main`, moves it to the newest release tag and redeploys. A `main` that is already past that tag stays where it is. Exception: sessions started in the hub fast-forward the checkout to `origin/main` automatically and run `setup.sh deploy`.
 
 ## Releases
 - **One branch, releases are tags:** `main` is the only permanent branch and takes every pull request. A release is only a new tag on its head, so there is no release branch or release pull request, and other machines update only to tagged versions.
