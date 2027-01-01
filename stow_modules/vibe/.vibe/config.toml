@@ -13,5 +13,4 @@ sensitive_patterns = [
     "bootc switch",
     "bootc upgrade",
     "bootc rollback",
-    "./trust.sh --fix",
 ]
