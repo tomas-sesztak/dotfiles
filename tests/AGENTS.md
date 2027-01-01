@@ -12,6 +12,7 @@ Local only (no test hooks or test CI); run via `make test` (or `lint`, `unit`, `
 - `version.sh` (unit) — tmux `dotfiles-version` output on/past/without a tag.
 - `zsh-plugins.sh` (unit) — native autosuggestions/syntax highlighting, driven in an interactive zsh via `zsh/zpty`.
 - `kube-prompt.sh` (unit) — kubeconfig cluster in the zsh prompt, via fixture kubeconfigs.
+- `git-prompt.sh` (unit) — submodule handling of the git status in the zsh prompt.
 - `git-hook.sh` (unit) — tracked git config blocks commits with a secret (also in a worktree) or without `gitleaks`; needs git 2.54+.
 - `setup-script.sh` (integration) — `setup.sh` deploy/undeploy, source lines, `--no-claude`, conflicts, and Vibe package file deployment.
 - `tmux.sh` (integration) — tmux config and agent scripts on an isolated server, including popup bindings with a crafted cwd.
