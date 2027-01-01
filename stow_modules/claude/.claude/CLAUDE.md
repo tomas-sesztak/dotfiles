@@ -3,6 +3,7 @@
 ## Tooling & Workflows
 - **Git:**
     - Never commit directly to `main` or `master`
+    - Before each task, fetch and `merge --ff-only` the main checkout; if that fails, read from `origin/<base branch>` and say so
     - Before changing anything, fetch and create a new worktree in `<repo>/.claude/worktrees/<slug>` on a new branch from `origin/<base branch>`; never work in the main checkout
     - Delete worktree and feature branch after merging
     - Never bypass the secret scan (`git commit --no-verify`); report the finding and ask
