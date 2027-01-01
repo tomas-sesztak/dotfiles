@@ -35,7 +35,7 @@ lint: ## syntax checks, shellcheck, JSON and TOML parsing
 
 unit: ## agent hook, secret scan, guard and shell function tests
 	$(call require,bash zsh jq git gitleaks)
-	$(call run_tests,guard sanitize hooks brew update-check version dotfiles-update zsh-plugins kube-prompt git-hook)
+	$(call run_tests,guard sanitize hooks brew update-check version dotfiles-update zsh-plugins kube-prompt git-prompt git-hook)
 
 integration: ## setup.sh, tmux, nvim and vim in a temp HOME
 	$(call require,bash zsh git jq stow tmux nvim vim python3)

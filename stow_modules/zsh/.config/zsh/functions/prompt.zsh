@@ -15,7 +15,7 @@ _prompt_git_update() {
   _PROMPT_GIT_STATUS=""
 
   local output
-  output=$(command git status --porcelain=v2 --branch 2>/dev/null) || return
+  output=$(command git -c diff.ignoreSubmodules=dirty status --porcelain=v2 --branch 2>/dev/null) || return
 
   local line xy dirty=0 ahead=0 behind=0
   local added=0 modified=0 deleted=0 renamed=0 unmerged=0 untracked=0
