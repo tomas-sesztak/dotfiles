@@ -22,6 +22,7 @@ Deploys `.config/zsh/functions` and `.config/zsh/completions` → `~/.config/zsh
 - Highlighting runs with `noequals`: the `${~…}` token match would equals-expand `=`-leading tokens (`zsh: * not found`).
 - Autosuggestions/highlighting are native (no brew or system plugin packages): `line-pre-redraw` hooks that must return 0 (a failing hook stops later ones), each owning its `region_highlight` entries via `memo=autosuggest`/`memo=synhl` (zsh ≥ 5.9).
 - `init.zsh` globs and sources `functions/**/*.zsh` except `init/` and `late/`, then `late/*.zsh`; syntax highlighting must load after all ZLE widgets.
+- Git prompt does not look inside submodules (`diff.ignoreSubmodules=dirty`): git starts one process per submodule for that. A moved submodule commit still shows. Not `--ignore-submodules`, which overrides per-submodule `ignore` settings.
 - Kube prompt reads kubeconfig only (no `oc`/`kubectl`, no network), so an expired login still shows; OpenShift cluster names come from the matching `server:` URL.
 - Completion files are tracked; regenerate via `generate_completions()` and commit the diff.
 - Every Brewfile tool with a zsh completion generator is in `COMPLETIONS_MANAGED`, even if brew ships one, so completions work without brew; tools not installed are skipped (file kept). No generator: butane, kubeseal, shfmt, shellcheck, yamllint, ipcalc. `fd` excluded: shadowed by the `fd` function in `fzf.zsh`.
@@ -36,4 +37,4 @@ Deploys `.config/zsh/functions` and `.config/zsh/completions` → `~/.config/zsh
 - `cleanup-agents` under tmux: a window is closable once every live agent pane (`@agent_cmd` match) is idle/done and no unreported `claude`/`copilot`/`node` process runs in it.
 
 ## Tests
-- `tests/tmux.sh` (agent scripts under tmux), `tests/sanitize.sh`, `tests/setup-script.sh`, `tests/brew.sh`, `tests/dotfiles-update.sh`, `tests/zsh-plugins.sh`, `tests/kube-prompt.sh`.
+- `tests/tmux.sh` (agent scripts under tmux), `tests/sanitize.sh`, `tests/setup-script.sh`, `tests/brew.sh`, `tests/dotfiles-update.sh`, `tests/zsh-plugins.sh`, `tests/kube-prompt.sh`, `tests/git-prompt.sh`.

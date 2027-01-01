@@ -1,5 +1,5 @@
 # vibe package
-Deploys `.vibe/` → `~/.vibe` with standard Stow folding.
+Deploys `.vibe/` → `~/.vibe`; `~/.vibe` stays a real dir (runtime state), each tracked entry is linked individually.
 
 ## Files
 - `config.toml` — Vibe settings and sensitive Bash command patterns.
@@ -9,7 +9,7 @@ Deploys `.vibe/` → `~/.vibe` with standard Stow folding.
 ## Decisions
 - Only portable configuration is tracked; auth, tokens, caches, logs, history, locks, plugin data and `trusted_folders.toml` stay machine-local.
 - Root `.gitignore` ignores `stow_modules/vibe/.vibe/**` and negates the tracked files and their parent directories.
-- Existing target directories affect Stow folding; migrating an existing `~/.vibe` is manual. `setup.sh` has no Vibe-specific handling.
+- `setup.sh` keeps `~/.vibe` a real dir; resolving conflicts with existing files in it is manual.
 - `agents/release.toml` ports `claude/.claude/agents/release.md` to Vibe's TOML agent format; the `CHOICES` relay protocol lives in the global `AGENTS.md` because Vibe truncates subagent descriptions in the system prompt. Tool set is `bash` + `read_file` (Vibe has no grep/glob tools; searching goes through bash).
 
 ## Tests

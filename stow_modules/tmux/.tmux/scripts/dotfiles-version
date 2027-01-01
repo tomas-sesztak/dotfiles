@@ -3,4 +3,4 @@
 repo="${DOTFILES_REPO:-$(git -C "$(dirname -- "$(readlink -f -- "$0")")" rev-parse --show-toplevel 2>/dev/null)}"
 [[ -n "$repo" ]] || exit 0
 ver=$(git -C "$repo" describe --tags 2>/dev/null) || exit 0
-printf '%s ' "$ver"
+printf '#[fg=#a9b1d6 bg=#2a2f41 nobold] %s #[default]' "$ver"

@@ -110,9 +110,59 @@ drop_redundant_git_ignore() {
 	echo "removed ~/.config/git/ignore: all its lines are in the git package"
 }
 
+# without ~/.gitconfig, `git config --global` would write the identity into the tracked config
+ensure_gitconfig() {
+	local gitconfig="$HOME/.gitconfig"
+
+	[[ ! -e "$gitconfig" && ! -L "$gitconfig" ]] || return 0
+	: >"$gitconfig"
+	echo "created empty ~/.gitconfig"
+}
+
+# these tools write secrets and state next to their config; a link to the whole dir would put them in the repo
+keep_state_dirs_real() {
+	local name source target tracked entry
+	for name in claude copilot vibe; do
+		[[ " ${packages[*]} " == *" $name "* ]] || continue
+		source="$MODULES_DIR/$name/.$name"
+		target="$HOME/.$name"
+		if [[ ! -L "$target" ]]; then
+			[[ -e "$target" ]] || mkdir -m 700 "$target"
+			continue
+		fi
+		[[ "$target" -ef "$source" ]] || continue
+
+		tracked="$(cd "$source" && git ls-files | cut -d/ -f1 | sort -u)"
+		[[ -n "$tracked" ]] || {
+			echo "Error: cannot tell which files in $source are tracked" >&2
+			exit 1
+		}
+		rm "$target"
+		mkdir -m 700 "$target"
+		for entry in "$source"/.* "$source"/*; do
+			case "${entry##*/}" in . | ..) continue ;; esac
+			grep -qxF -- "${entry##*/}" <<<"$tracked" || mv -- "$entry" "$target/"
+		done
+		echo "made ~/.$name a real directory"
+	done
+}
+
+# without this flag, Claude Code's first start asks for a theme although settings.json has one
+ensure_claude_onboarded() {
+	local state="$HOME/.claude.json"
+
+	[[ " ${packages[*]} " == *" claude "* ]] || return 0
+	[[ ! -e "$state" && ! -L "$state" ]] || return 0
+	(umask 077 && echo '{"hasCompletedOnboarding": true}' >"$state")
+	echo "created ~/.claude.json: skips Claude Code's first-run setup"
+}
+
 if [[ "$action" == "deploy" ]]; then
 	prune_dangling_links
+	keep_state_dirs_real
 	drop_redundant_git_ignore
+	ensure_gitconfig
+	ensure_claude_onboarded
 fi
 
 # per-package agent docs stay in the repo

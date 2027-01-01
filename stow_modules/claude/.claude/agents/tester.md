@@ -1,6 +1,6 @@
 ---
 name: tester
-description: Runs the project's tests/lint and reports failures concisely. Use after making changes, before committing. Prompt needs only the repo/worktree path and what changed.
+description: Runs the project's tests/lint and reports failures concisely. Use after changes that can affect tests or lint, before committing; not for documentation- or comment-only changes. Prompt needs only the repo/worktree path and what changed.
 model: haiku
 tools: Bash, Read, Grep, Glob
 hooks:

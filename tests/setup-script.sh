@@ -12,6 +12,10 @@ links_to() {
 	[[ -L "$1" && "$1" -ef "$2" ]]
 }
 
+real_dir() {
+	[[ -d "$1" && ! -L "$1" ]]
+}
+
 absent() {
 	[[ ! -e "$1" && ! -L "$1" ]]
 }
@@ -21,15 +25,20 @@ assert_deployed() {
 	assert_true ".vim" links_to "$HOME/.vim" "$MODULES/vim/.vim"
 	assert_true ".bashrc" links_to "$HOME/.bashrc" "$MODULES/bash/.bashrc"
 	assert_true ".tmux" links_to "$HOME/.tmux" "$MODULES/tmux/.tmux"
-	assert_true ".copilot" links_to "$HOME/.copilot" "$MODULES/copilot/.copilot"
-	assert_true ".claude" links_to "$HOME/.claude" "$MODULES/claude/.claude"
-	assert_true ".vibe" links_to "$HOME/.vibe" "$MODULES/vibe/.vibe"
+	assert_true ".claude is real" real_dir "$HOME/.claude"
+	assert_true ".claude/settings.json" links_to "$HOME/.claude/settings.json" "$MODULES/claude/.claude/settings.json"
+	assert_true ".claude/agents" links_to "$HOME/.claude/agents" "$MODULES/claude/.claude/agents"
+	assert_true ".copilot is real" real_dir "$HOME/.copilot"
+	assert_true ".copilot/settings.json" links_to "$HOME/.copilot/settings.json" "$MODULES/copilot/.copilot/settings.json"
+	assert_true ".copilot/hooks" links_to "$HOME/.copilot/hooks" "$MODULES/copilot/.copilot/hooks"
+	assert_true ".vibe is real" real_dir "$HOME/.vibe"
 	assert_true ".vibe/config.toml" test "$HOME/.vibe/config.toml" -ef "$MODULES/vibe/.vibe/config.toml"
 	assert_true ".vibe/AGENTS.md" test "$HOME/.vibe/AGENTS.md" -ef "$MODULES/vibe/.vibe/AGENTS.md"
 	assert_true ".vibe/agents/release.toml" test "$HOME/.vibe/agents/release.toml" -ef "$MODULES/vibe/.vibe/agents/release.toml"
 	assert_true ".Brewfile_dotfiles" links_to "$HOME/.Brewfile_dotfiles" "$MODULES/homebrew/.Brewfile_dotfiles"
 	assert_true ".config/nvim" links_to "$HOME/.config/nvim" "$MODULES/nvim/.config/nvim"
 	assert_true ".config/git/ignore" test "$HOME/.config/git/ignore" -ef "$MODULES/git/.config/git/ignore"
+	assert_true ".config/git/config" test "$HOME/.config/git/config" -ef "$MODULES/git/.config/git/config"
 	# stow folds these at ~/.config/zsh, so the link sits one level up
 	assert_true ".config/zsh/functions" test "$HOME/.config/zsh/functions" -ef "$MODULES/zsh/.config/zsh/functions"
 	assert_true ".config/zsh/completions" test "$HOME/.config/zsh/completions" -ef "$MODULES/zsh/.config/zsh/completions"
@@ -46,6 +55,12 @@ fresh_home
 assert_status "deploy" 0 "$SETUP" deploy
 assert_deployed
 assert_true "AGENTS.md not deployed" absent "$HOME/AGENTS.md"
+assert_true "creates .gitconfig" test -f "$HOME/.gitconfig"
+assert_eq "skips Claude's first-run setup" true "$(jq .hasCompletedOnboarding "$HOME/.claude.json")"
+assert_eq ".claude.json is private" "-rw-------" "$(find "$HOME/.claude.json" -ls | grep -oE -- '-[rwx-]{9}' | head -n 1)"
+(unset GIT_CONFIG_GLOBAL XDG_CONFIG_HOME && git config --global user.name test)
+assert_contains "identity goes to .gitconfig" "name = test" "$(cat "$HOME/.gitconfig")"
+assert_not_contains "identity stays out of the tracked config" "[user]" "$(cat "$MODULES/git/.config/git/config")"
 assert_eq ".zshrc source line" 1 "$(source_lines "$HOME/.zshrc" "$ZSH_INIT")"
 assert_eq ".tmux.conf source line" 1 "$(source_lines "$HOME/.tmux.conf" "$TMUX_INIT")"
 
@@ -54,8 +69,10 @@ assert_deployed
 assert_eq "redeploy keeps one .zshrc line" 1 "$(source_lines "$HOME/.zshrc" "$ZSH_INIT")"
 assert_eq "redeploy keeps one .tmux.conf line" 1 "$(source_lines "$HOME/.tmux.conf" "$TMUX_INIT")"
 
+assert_contains "redeploy keeps .gitconfig" "name = test" "$(cat "$HOME/.gitconfig")"
+
 assert_status "undeploy" 0 "$SETUP" undeploy
-for path in .vimrc .vim .bashrc .tmux .copilot .claude .vibe .Brewfile_dotfiles .config/nvim .config/git/ignore .config/zsh/functions; do
+for path in .vimrc .vim .bashrc .tmux .copilot/settings.json .claude/settings.json .vibe/config.toml .Brewfile_dotfiles .config/nvim .config/git/ignore .config/git/config .config/zsh/functions; do
 	assert_true "undeploy removes $path" absent "$HOME/$path"
 done
 
@@ -81,13 +98,43 @@ assert_eq "new .zshrc has source line" 1 "$(source_lines "$HOME/.zshrc" "$ZSH_IN
 fresh_home
 "$SETUP" deploy --no-claude >/dev/null
 assert_true "--no-claude skips ~/.claude" absent "$HOME/.claude"
+assert_true "--no-claude skips ~/.claude.json" absent "$HOME/.claude.json"
 assert_true "--no-claude deploys the rest" links_to "$HOME/.vimrc" "$MODULES/vim/.vimrc"
 
 fresh_home
 "$SETUP" deploy >/dev/null
 "$SETUP" undeploy --no-claude >/dev/null
-assert_true "undeploy --no-claude keeps ~/.claude" links_to "$HOME/.claude" "$MODULES/claude/.claude"
+assert_true "undeploy --no-claude keeps ~/.claude" links_to "$HOME/.claude/settings.json" "$MODULES/claude/.claude/settings.json"
 assert_true "undeploy --no-claude removes the rest" absent "$HOME/.vimrc"
+
+fresh_home
+"$SETUP" deploy >/dev/null
+printf 'secret\n' >"$HOME/.claude/.credentials.json"
+printf '{"userID": "mine"}\n' >"$HOME/.claude.json"
+"$SETUP" deploy >/dev/null
+assert_eq "existing .claude.json is kept" '{"userID": "mine"}' "$(cat "$HOME/.claude.json")"
+"$SETUP" undeploy >/dev/null
+assert_eq "state survives redeploy and undeploy" secret "$(cat "$HOME/.claude/.credentials.json")"
+
+# a clone, because this writes state into the package dirs
+fresh_home
+clone="$SANDBOX/clone"
+git clone -q "$REPO_ROOT" "$clone"
+cp "$SETUP" "$clone/setup.sh"
+for name in claude copilot vibe; do
+	ln -s "$clone/stow_modules/$name/.$name" "$HOME/.$name"
+	mkdir "$HOME/.$name/sessions"
+	printf 'secret\n' >"$HOME/.$name/.token"
+done
+assert_status "folded state dirs deploy" 0 "$clone/setup.sh" deploy
+for name in claude copilot vibe; do
+	assert_true "unfolds ~/.$name" real_dir "$HOME/.$name"
+	assert_eq "moves $name state" secret "$(cat "$HOME/.$name/.token")"
+	assert_true "moves $name state dir" real_dir "$HOME/.$name/sessions"
+	assert_true "no $name state left in the repo" absent "$clone/stow_modules/$name/.$name/.token"
+done
+assert_true "unfolded dir links tracked files" links_to "$HOME/.claude/settings.json" "$clone/stow_modules/claude/.claude/settings.json"
+assert_eq "no tracked file moved" "" "$(git -C "$clone" status --porcelain -- stow_modules)"
 
 fresh_home
 "$SETUP" deploy >/dev/null

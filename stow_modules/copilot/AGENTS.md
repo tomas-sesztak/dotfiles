@@ -1,5 +1,5 @@
 # copilot package
-Deploys `.copilot/` → `~/.copilot` (whole dir stowed).
+Deploys `.copilot/` → `~/.copilot`; `~/.copilot` stays a real dir (runtime state), each tracked entry is linked individually.
 
 ## Files
 - `settings.json` — Copilot CLI settings (vim editor mode, footer fields).

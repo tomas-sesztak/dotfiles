@@ -17,5 +17,5 @@ fi
 behind=$(git -C "$repo" rev-list --count main..origin/main 2>/dev/null) || exit 0
 ((behind > 0)) || exit 0
 ver=$(git -C "$repo" describe --tags origin/main 2>/dev/null) || ver=$behind
-printf '#[fg=#1a1b26 bg=#f7768e bold] ⬇ dotfiles %s #[default] ' "$ver"
+printf '#[fg=#1a1b26 bg=#f7768e bold] ⬇ dotfiles %s #[default]' "$ver"
 exit 0

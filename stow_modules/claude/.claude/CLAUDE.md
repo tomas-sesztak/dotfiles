@@ -5,10 +5,12 @@
     - Never commit directly to `main` or `master`
     - Before changing anything, fetch and create a new worktree in `<repo>/.claude/worktrees/<slug>` on a new branch from `origin/<base branch>`; never work in the main checkout
     - Delete worktree and feature branch after merging
+    - Never bypass the secret scan (`git commit --no-verify`); report the finding and ask
 - **Podman:**
     - Ask before running commands containing prune rm or delete
 - **Safety:** Do not execute destructive file system operations (`rm -rf`, raw database drops) without explicit permission
 - **Testing:** delegate test/lint runs to the `tester` agent
+    - Skip tests, lint and builds when the whole diff is documentation or comments. Still run them if a test or tool reads the changed text (agent instructions, lint directives, shebangs, generated docs) or if unsure. Say that they were skipped
 - **Building:** delegate builds to the `builder` agent
 - **Exploring:** if answering needs 4+ search/read calls, delegate to the `Explore` agent with `model: haiku`; search directly otherwise, since each handoff costs a main-model turn
 

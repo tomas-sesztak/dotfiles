@@ -1,0 +1,3 @@
+[hook "gitleaks"]
+	event = pre-commit
+	command = gitleaks git --pre-commit --staged --redact --verbose --no-banner
