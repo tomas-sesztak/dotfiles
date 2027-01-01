@@ -4,7 +4,7 @@ Deploys `.vibe/` → `~/.vibe`; `~/.vibe` stays a real dir (runtime state), each
 ## Files
 - `config.toml` — Vibe settings and sensitive Bash command patterns.
 - `AGENTS.md` — global Vibe instructions, incl. the `release` subagent relay protocol.
-- `agents/release.toml` — mistral-5-flash subagent that releases any repo (promotion or trunk); proposes versions in a `CHOICES` block the main session shows via `ask_user_question`, then merges and tags on the relayed pick.
+- `agents/release.toml` — mistral-5-flash subagent that releases any repo by tagging its release branch; proposes versions in a `CHOICES` block the main session shows via `ask_user_question`, then tags on the relayed pick.
 
 ## Decisions
 - Only portable configuration is tracked; auth, tokens, caches, logs, history, locks, plugin data and `trusted_folders.toml` stay machine-local.

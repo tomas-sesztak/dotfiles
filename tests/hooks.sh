@@ -169,7 +169,9 @@ assert_contains "release agent: CHOICES block" "END CHOICES" "$release_agent"
 for word in setup.sh stow develop; do
 	assert_not_contains "release agent: repo-agnostic, no $word" "$word" "$release_agent"
 done
-assert_not_contains "release agent: no closing keyword in notes" "Closes #" "$release_agent"
+for cmd in "gh pr create" "gh pr merge" "gh issue close"; do
+	assert_not_contains "release agent: tag-only, no $cmd" "$cmd" "$release_agent"
+done
 
 vibe_release_agent=$(cat "$MODULES/vibe/.vibe/agents/release.toml")
 assert_contains "vibe release agent: subagent" 'agent_type = "subagent"' "$vibe_release_agent"
@@ -177,4 +179,6 @@ assert_contains "vibe release agent: CHOICES block" "END CHOICES" "$vibe_release
 for word in setup.sh stow develop; do
 	assert_not_contains "vibe release agent: repo-agnostic, no $word" "$word" "$vibe_release_agent"
 done
-assert_not_contains "vibe release agent: no closing keyword in notes" "Closes #" "$vibe_release_agent"
+for cmd in "gh pr create" "gh pr merge" "gh issue close"; do
+	assert_not_contains "vibe release agent: tag-only, no $cmd" "$cmd" "$vibe_release_agent"
+done

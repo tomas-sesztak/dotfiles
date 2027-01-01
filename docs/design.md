@@ -15,10 +15,11 @@ To change a decision: get approval first, then edit it here in the same PR as th
 - **Same movement keys everywhere:** `Ctrl-h/j/k/l` moves between panes and splits in nvim, vim and tmux, and crosses from an editor split into the neighbouring tmux pane, with no need to know which of them owns a split.
 - **vi keys by default:** zsh, tmux copy mode, Claude Code, Copilot and Vibe use vi key bindings, so every input works like the editor and text can be selected without a mouse.
 - **One colour palette:** the zsh prompt and tmux use the Tokyo Night (Night) hex colours, for consistency.
-- **Update alerts never update:** the tmux status bar only shows that a newer version exists. Updating changes the live config, so the user picks the moment with a deliberate `dotfiles-update`, which always moves the checkout to `main` and redeploys.
+- **Update alerts never update:** the tmux status bar only shows that a newer release tag exists; unreleased commits on `main` do not count. Updating changes the live config, so the user picks the moment with a deliberate `dotfiles-update`, which switches the checkout to `main`, moves it to the newest release tag and redeploys. A `main` that is already past that tag stays where it is.
 
 ## Releases
-- **Generic release agent, local policy:** the `release` agent is available in every repository, so it holds only the procedure. Branches, release shape and bump rules come from the repository's `AGENTS.md`; if they are missing, the agent stops.
+- **One branch, releases are tags:** `main` is the only permanent branch and takes every pull request. A release is only a new tag on its head, so there is no release branch or release pull request, and other machines update only to tagged versions.
+- **Generic release agent, local policy:** the `release` agent is available in every repository, so it holds only the procedure: propose a version, then tag. The release branch and bump rules come from the repository's `AGENTS.md`; if they are missing, the agent stops.
 
 ## Agents
 - **Tests and builds run in cheap subagents:** Claude and Copilot hand test and lint runs to `tester` and builds to `builder`. Both use a Haiku model, because running commands and reading logs does not need an expensive one. They have no edit tools and report failures without fixing them: the main session knows the task, so it decides on fixes.

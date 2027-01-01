@@ -12,12 +12,9 @@
 - test every change that can affect behaviour, note tools used
 - run `make test` before a commit, except when it changes only documentation or comments; files deployed from `stow_modules/` (incl. agent `.md`) are not documentation
 - don't read color themes unless instructed to
-- git: branch from fresh `develop` (not main); open PRs with `gh pr create --base develop`
+- git: branch from fresh `main`; PRs go to `main`
 - merge PRs with a merge commit (`gh pr merge --merge`), never squash or rebase
-- `develop` → `main` promotion only by the user, or by the `release` agent after the user picks the version
-- `develop` is permanent: never delete it (local or remote), incl. after a develop → main merge (`gh pr merge` without `--delete-branch`)
-- after a PR into `develop` is merged (`gh pr view <pr> --json state` is `MERGED`), close the issues its body links with closing keywords: `gh issue close <n> -c "Merged into develop in #<pr>"`; GitHub does this only for `main`
-- release shape: promotion, `develop` → `main`; every merge to `main` is a release: annotated tag `vMAJOR.MINOR.PATCH` (SemVer) on the merge commit; public API = deploy contract (`setup.sh` CLI/flags, stow package names, deployed paths in `$HOME`); MAJOR = breaking that contract (removed/renamed flag or package, moved deployed path, deploy fails or needs a manual step), MINOR = features and hotkey changes (add/rename/remove, noted under `### Changed`), PATCH = fixes/docs/chore; chore = changes outside the contract and hotkeys (Brewfile entries, tooling, tests, agent config), even if typed `feat`
+- releases: a release is a new annotated tag `vMAJOR.MINOR.PATCH` (SemVer) on the head of `main`, made only by the user, or by the `release` agent after the user picks the version; merging to `main` is not a release; public API = deploy contract (`setup.sh` CLI/flags, stow package names, deployed paths in `$HOME`); MAJOR = breaking that contract (removed/renamed flag or package, moved deployed path, deploy fails or needs a manual step), MINOR = features and hotkey changes (add/rename/remove, noted under `### Changed`), PATCH = fixes/docs/chore; chore = changes outside the contract and hotkeys (Brewfile entries, tooling, tests, agent config), even if typed `feat`
 - docs/architecture.md, docs/design.md, docs/security.md and nested "Decisions" sections are binding: read them before a change; if a request would break one, stop, name the file and entry and ask; once approved, update it in the same PR
 
 ## Current State
