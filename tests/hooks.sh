@@ -70,13 +70,7 @@ assert_eq "copilot name from sessionId" "copilot|done|my-agent|" \
 assert_eq "copilot honours COPILOT_HOME" "copilot|idle|alt-agent|" \
 	"$(COPILOT_HOME="$SANDBOX/alt" run_hook "$COPILOT_HOOK" '{"hook_event_name":"SessionStart","session_id":"s1"}')"
 
-CLAUDE_HOOKS="$MODULES/claude/.claude/hooks"
 COPILOT_DIR="$MODULES/copilot/.copilot"
-
-# claude guard: exit status (0 allow, 2 deny)
-guard() {
-	jq -nc --arg c "$2" '{tool_input: {command: $c}}' | sh "$CLAUDE_HOOKS/$1-bash-guard.sh" 2>/dev/null
-}
 
 # copilot guard: prints allow/deny; fails if exit status is non-zero
 cguard() {
@@ -88,11 +82,8 @@ cguard_cmd() {
 	jq -nc --arg c "$2" '{toolArgs: {command: $c}}' | cguard "$1"
 }
 
-# check_guard <agent> <allow|deny> <cmd>: claude and copilot guards must agree
+# check_guard <agent> <allow|deny> <cmd>
 check_guard() {
-	local status=0
-	[[ $2 == deny ]] && status=2
-	assert_status "$1 guard $2s: $3" "$status" guard "$1" "$3"
 	assert_eq "copilot $1 guard $2s: $3" "$2" "$(cguard_cmd "$1" "$3")"
 }
 
@@ -152,14 +143,19 @@ for agent in tester builder; do
 	tester) phrases=('`make -k test`' '`shellcheck <files>`' '`sh|bash|zsh -n <file>`' 'NOT RUN') ;;
 	builder) phrases=('any script or exact command named in the prompt' 'only if the prompt states that the user approved it' 'never work around it') ;;
 	esac
-	for body_file in "$file" "$MODULES/claude/.claude/agents/$agent.md"; do
-		body=$(awk 'n >= 2; /^---$/ { n++ }' "$body_file")
-		for p in "${phrases[@]}"; do
-			assert_contains "${body_file#"$MODULES/"} body: $p" "$p" "$body"
-		done
+	body=$(awk 'n >= 2; /^---$/ { n++ }' "$file")
+	for p in "${phrases[@]}"; do
+		assert_contains "copilot $agent body: $p" "$p" "$body"
 	done
-	for instr in "$COPILOT_DIR/copilot-instructions.md" "$MODULES/claude/.claude/CLAUDE.md"; do
-		assert_contains "$(basename "$instr") delegates to $agent" "\`$agent\` agent" "$(cat "$instr")"
+	assert_contains "copilot-instructions.md delegates to $agent" "\`$agent\` agent" "$(cat "$COPILOT_DIR/copilot-instructions.md")"
+done
+
+for agent in runner implementer; do
+	assert_contains "CLAUDE.md delegates to $agent" "\`$agent\` agent" "$(cat "$MODULES/claude/.claude/CLAUDE.md")"
+done
+for file in "$MODULES"/claude/.claude/agents/*.md; do
+	for key in hooks: tools:; do
+		assert_not_contains "claude $(basename "$file"): no $key" "$key" "$(cat "$file")"
 	done
 done
 

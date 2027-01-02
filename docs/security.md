@@ -16,7 +16,9 @@ To change a decision: get approval first, then edit it here in the same PR as th
 - **Background work never prompts:** the background fetch for the update alert runs without credential prompts, because it has to work for every user of this repository and cannot rely on someone answering. It runs at most once an hour, also after a failure; otherwise every status bar refresh would retry while offline.
 
 ## Agent permissions
-- **Guarded subagent shells, tight for `tester`, loose for `builder`:** the guards apply only to these agents, not to the main session.
+- **Claude's subagents are limited by instructions only:** `runner`, `implementer` and `release` are plain definitions without guard scripts or tool lists, so they stay short, general and portable. Auto mode's checks are the only enforcement.
+  - Accepted limit: an agent can ignore its text. In trial runs `runner` ran an unapproved deploy in 1 of 4 cases, so the main session must not hand it such commands without the user's approval.
+- **Copilot's subagent shells are guarded, tight for `tester`, loose for `builder`:** the guards apply only to these agents, not to the main session.
   - `tester` may run only allowlisted test and lint commands, without shell metacharacters or flags that write, delete, upload or run other binaries. An open shell would bypass its no-edit rule.
   - `builder` may run anything except denylisted actions: privilege escalation, `rm`, container removal or push, git changes, install and publish. It must stay general, so that new build tools need no guard change.
   - Accepted limit: the `builder` guard is a safety net, not a sandbox: it does not look inside scripts or Makefiles.
