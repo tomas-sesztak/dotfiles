@@ -5,7 +5,7 @@ Local only (no test hooks or test CI); run via `make test` (or `lint`, `unit`, `
 - `lib.sh` — sourced by each test: assertions, temp `HOME`/XDG dirs, private tmux socket, pty client (`attach_client`, via `python3`), cleanup trap.
 - `guard.sh` (unit) — copilot `guard-destructive` rules.
 - `sanitize.sh` (unit) — `_agent-sanitize-name`.
-- `hooks.sh` (unit) — claude/copilot tmux agent-state hooks; tester/builder Bash guards, run through both claude and copilot copies to keep their rules in sync; copilot agent frontmatter; tester/builder agent body parity; release agent (claude and vibe) stays repo-agnostic and tag-only; agent delegation rules in copilot/claude global instructions.
+- `hooks.sh` (unit) — claude/copilot tmux agent-state hooks; copilot tester/builder Bash guards, agent frontmatter and key phrases; claude agents have no hooks or tool lists; release agent (claude and vibe) stays repo-agnostic and tag-only; agent delegation rules in copilot/claude global instructions.
 - `brew.sh` (unit) — `brew_update` step order and failure handling, via a stub `brew`.
 - `update-check.sh` (unit) — tmux `dotfiles-update-check` fetch throttling, newest tag shown, untagged commits ignored, via a local bare remote.
 - `dotfiles-update.sh` (unit) — `dotfiles-update` fast-forward to the newest tag, unreleased commits, diverged `main`, tmux reload/popup, via a local bare remote and stub `less`/`tmux`/`setup.sh`.

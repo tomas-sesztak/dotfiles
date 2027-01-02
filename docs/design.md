@@ -22,7 +22,8 @@ To change a decision: get approval first, then edit it here in the same PR as th
 - **Generic release agent, local policy:** the `release` agent is available in every repository, so it holds only the procedure: propose a version, then tag. The release branch and bump rules come from the repository's `AGENTS.md`; if they are missing, the agent stops.
 
 ## Agents
-- **Tests and builds run in cheap subagents:** Claude and Copilot hand test and lint runs to `tester` and builds to `builder`. Both use a Haiku model, because running commands and reading logs does not need an expensive one. They have no edit tools and report failures without fixing them: the main session knows the task, so it decides on fixes.
+- **Tests and builds run in cheap subagents:** Claude hands test, lint and build runs to `runner`; Copilot uses `tester` and `builder`. All use a Haiku model, because running commands and reading logs does not need an expensive one. They report failures without fixing them: the main session knows the task, so it decides on fixes.
+- **Specified changes can go to `implementer`:** Claude hands it larger, fully specified changes, which keeps the main session's context small. It uses Sonnet, checks its own work and leaves the diff uncommitted, because the main session reviews it before committing.
 - **Separate global instructions per AI tool:** the global instruction files of Claude, Copilot and Vibe are separate regular files, maintained independently. The tools differ in features, paths and agent names, and a shared file would tie the packages together (see "Packages work independently" in [architecture](architecture.md)).
 
 ## Testing and documentation

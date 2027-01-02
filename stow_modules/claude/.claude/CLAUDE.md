@@ -10,9 +10,9 @@
 - **Podman:**
     - Ask before running any `prune`, `rm` or `rmi` subcommand (containers, pods, images, volumes, networks, secrets, machines): what they delete can't be restored. The `--rm` flag of `podman run` and `podman build` needs no approval
 - **Safety:** Do not execute destructive file system operations (`rm -rf`, raw database drops) without explicit permission
-- **Testing:** delegate test/lint runs to the `tester` agent
+- **Testing and building:** delegate test, lint and build runs to the `runner` agent
     - Skip tests, lint and builds when the whole diff is documentation or comments. Still run them if a test or tool reads the changed text (agent instructions, lint directives, shebangs, generated docs) or if unsure. Say that they were skipped
-- **Building:** delegate builds to the `builder` agent
+- **Implementing:** delegate to the `implementer` agent when a change is fully specified and spans several files, is repetitive, or splits into independent parts that can run in parallel (one worktree each). Do small edits yourself. Review its diff before committing
 - **Exploring:** delegate to the `Explore` agent with `model: haiku` for wide searches across many files where only the conclusion matters. Search directly when a handful of calls will do or you need the file contents yourself, since each handoff costs a main-model turn
 
 ## Code Style & Formatting
