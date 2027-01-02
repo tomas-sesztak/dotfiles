@@ -14,3 +14,8 @@ sensitive_patterns = [
     "bootc upgrade",
     "bootc rollback",
 ]
+
+[tools.web_fetch]
+allowlist_extra = [
+    "https://mirror.openshift.com",
+]
